@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>文明6 · 边玩边学</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#0f1220;color:#e8ecf4;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft Yahei",sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
+body{background:
+  radial-gradient(ellipse at top,rgba(212,165,116,0.08) 0%,transparent 50%),
+  linear-gradient(180deg,#0f1220 0%,#141830 100%);
+  background-attachment:fixed}
+:root{
+  --gold:#d4a574;--gold-d:#b8885a;--gold-l:#e8c795;
+  --t1:#e8ecf4;--t2:#aab3c5;--t3:#6b7590;
+  --bg:#0f1220;--bg2:#1a1f3a;--bg3:#252b4a;
+  --border:rgba(212,165,116,0.18);--border-s:rgba(255,255,255,0.06);
+  --ok:#5baf6a;--no:#e05555;--warn:#e8b54b
+}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 100px;min-height:100vh;position:relative}
+
+/* Header */
+.hdr{padding:32px 0 22px;text-align:center;position:relative}
+.hdr h1{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:34px;letter-spacing:5px;color:var(--gold);font-weight:600;text-shadow:0 2px 12px rgba(212,165,116,.25)}
+.hdr p{color:var(--t2);font-size:12px;letter-spacing:3px;margin-top:6px;text-transform:uppercase}
+.gear{position:absolute;top:28px;right:4px;background:none;border:1px solid var(--border);color:var(--gold);font-size:16px;cursor:pointer;padding:8px 10px;border-radius:10px;transition:all .15s;display:none}
+.gear:hover{background:rgba(212,165,116,.08);transform:rotate(45deg)}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;margin-bottom:12px;padding:5px;background:rgba(15,18,32,.92);border-radius:14px;border:1px solid var(--border-s);position:sticky;top:8px;z-index:100;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.tabs button{flex:1;padding:10px 6px;background:transparent;border:none;color:var(--t2);font-size:13px;cursor:pointer;border-radius:10px;font-family:inherit;transition:all .18s;position:relative;display:flex;align-items:center;justify-content:center;gap:5px}
+.tabs button.on{background:linear-gradient(180deg,var(--gold),var(--gold-d));color:#1a1020;font-weight:600;box-shadow:0 2px 8px rgba(212,165,116,.3)}
+.tabs button:not(.on):active{background:rgba(255,255,255,.04)}
+.badge{background:var(--no);color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;font-weight:700;margin-left:2px}
+.tabs button.on .badge{background:#1a1020;color:var(--gold)}
+
+/* Panels */
+.panel{display:none;animation:fadeUp .18s ease}
+.panel.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* Search box */
+.search{width:100%;padding:13px 16px;background:rgba(0,0,0,.28);border:1px solid var(--border);color:var(--t1);font-size:15px;border-radius:12px;font-family:inherit;transition:border .15s;-webkit-appearance:none}
+.search::placeholder{color:var(--t3)}
+.search:focus{outline:none;border-color:var(--gold)}
+
+/* Category grid */
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:20px}
+.cat{background:linear-gradient(145deg,var(--bg2),var(--bg3));border:1px solid var(--border);padding:14px 8px;text-align:center;border-radius:12px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.cat:active{transform:scale(.97)}
+.cat.on{border-color:var(--gold);background:linear-gradient(145deg,rgba(212,165,116,.16),rgba(212,165,116,.06));box-shadow:0 3px 10px rgba(212,165,116,.18)}
+.cat .e{font-size:22px;margin-bottom:4px;filter:saturate(.8)}
+.cat .n{font-size:12px;color:var(--t1);font-weight:600;line-height:1.25}
+.cat .c{font-size:10px;color:var(--t3);margin-top:3px}
+
+/* Category section */
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;padding:4px 2px 10px;border-bottom:1px solid var(--border-s);margin-bottom:12px}
+.sec-h .ttl{color:var(--gold);font-size:14px;font-weight:600}
+.sec-h .stat{color:var(--t3);font-size:12px}
+
+/* Word row */
+.word{background:rgba(0,0,0,.2);border:1px solid var(--border-s);border-radius:10px;margin-bottom:8px;overflow:hidden;transition:border .15s}
+.word.known{opacity:.55}
+.word.learning{border-left:3px solid var(--gold)}
+.word-head{padding:11px 12px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.word-play{background:rgba(212,165,116,.12);border:1px solid var(--border);color:var(--gold);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;flex-shrink:0;transition:all .15s}
+.word-play:active{transform:scale(.9);background:rgba(212,165,116,.22)}
+.word-text{flex:1;min-width:0}
+.word-en{font-size:15px;color:var(--t1);font-weight:600;margin-bottom:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.word-zh{font-size:13px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.word-tag{font-size:10px;padding:2px 6px;border-radius:5px;font-weight:600;white-space:nowrap}
+.tag-new{background:rgba(232,181,75,.16);color:var(--warn)}
+.tag-known{background:rgba(91,175,106,.16);color:var(--ok)}
+.tag-learn{background:rgba(212,165,116,.16);color:var(--gold)}
+.tag-src{background:rgba(107,117,144,.2);color:var(--t3)}
+.word-arrow{color:var(--t3);font-size:11px;margin-left:2px;transition:transform .2s}
+.word.open .word-arrow{transform:rotate(180deg)}
+.word-body{padding:0 14px 14px;display:none;border-top:1px solid var(--border-s)}
+.word.open .word-body{display:block;animation:fadeUp .2s}
+.wb-row{padding:8px 0;display:flex;gap:10px;align-items:flex-start;border-bottom:1px dashed var(--border-s)}
+.wb-row:last-child{border-bottom:none}
+.wb-k{color:var(--gold);font-size:11px;min-width:50px;letter-spacing:.5px;padding-top:2px}
+.wb-v{flex:1;color:var(--t1);font-size:13px;line-height:1.6}
+.wb-v .ex{color:var(--t2);font-style:italic;display:block;margin-top:2px;font-size:12px;line-height:1.5}
+.wb-actions{display:flex;gap:8px;padding-top:12px}
+.act{flex:1;padding:9px;border:1px solid var(--border);background:transparent;color:var(--t1);border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;transition:all .15s}
+.act.ok{border-color:rgba(91,175,106,.4);color:var(--ok)}
+.act.no{border-color:rgba(224,85,85,.4);color:var(--no)}
+.act:active{transform:scale(.96)}
+.act.sel.ok{background:rgba(91,175,106,.15)}
+.act.sel.no{background:rgba(224,85,85,.15)}
+
+/* Empty state */
+.empty{text-align:center;padding:36px 20px;color:var(--t3)}
+.empty .em{font-size:42px;margin-bottom:12px;opacity:.6}
+.empty .ti{font-size:15px;color:var(--t2);margin-bottom:8px}
+.empty .sub{font-size:13px;color:var(--t3);line-height:1.7}
+
+/* AI hint */
+.ai-hint{background:linear-gradient(135deg,rgba(212,165,116,.12),rgba(212,165,116,.04));border:1px solid var(--border);padding:18px;border-radius:14px;margin:14px 0;text-align:center}
+.ai-hint .ic{font-size:32px;margin-bottom:8px}
+.ai-hint h3{color:var(--gold);font-size:15px;margin-bottom:6px}
+.ai-hint p{color:var(--t2);font-size:13px;line-height:1.7}
+.ai-hint .arr{font-size:16px;color:var(--gold);margin-top:10px;animation:bounce 1.2s infinite}
+@keyframes bounce{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+.ai-warn{background:rgba(232,181,75,.1);border:1px solid rgba(232,181,75,.3);padding:12px 14px;border-radius:10px;margin:14px 0;font-size:13px;color:var(--warn);line-height:1.6}
+
+/* Quiz */
+.quiz-setup{padding:20px 16px}
+.q-stat{background:rgba(0,0,0,.25);border:1px solid var(--border-s);border-radius:12px;padding:16px;margin-bottom:16px;display:flex;justify-content:space-around;text-align:center}
+.q-stat .n{font-size:22px;color:var(--gold);font-weight:700}
+.q-stat .l{font-size:11px;color:var(--t3);margin-top:2px}
+.q-lens{display:flex;gap:8px;margin:12px 0 16px}
+.q-lens button{flex:1;padding:11px;background:rgba(0,0,0,.2);border:1px solid var(--border-s);color:var(--t2);border-radius:10px;cursor:pointer;font-family:inherit;font-size:13px}
+.q-lens button.on{background:rgba(212,165,116,.12);border-color:var(--gold);color:var(--gold);font-weight:600}
+.q-start{width:100%;padding:14px;background:linear-gradient(180deg,var(--gold),var(--gold-d));color:#1a1020;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:1px}
+.q-start:active{transform:scale(.98)}
+.q-start:disabled{background:#333;color:var(--t3);cursor:not-allowed}
+
+.quiz-runtime{padding:12px 4px}
+.q-prog{height:5px;background:rgba(255,255,255,.05);border-radius:3px;margin-bottom:18px;overflow:hidden}
+.q-prog-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));border-radius:3px;transition:width .3s}
+.q-num{text-align:center;color:var(--t3);font-size:12px;margin-bottom:14px;letter-spacing:1px}
+.q-prompt{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:12px;padding:24px 16px;text-align:center;margin-bottom:18px}
+.q-prompt .lbl{font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:8px;text-transform:uppercase}
+.q-prompt .val{font-size:26px;color:var(--t1);font-weight:600}
+.q-prompt .play{margin-top:10px;background:rgba(212,165,116,.12);border:1px solid var(--border);color:var(--gold);padding:6px 14px;border-radius:18px;font-size:12px;cursor:pointer;font-family:inherit}
+.q-opt{width:100%;padding:14px 16px;background:rgba(0,0,0,.22);border:1px solid var(--border-s);color:var(--t1);border-radius:11px;cursor:pointer;text-align:left;font-family:inherit;font-size:14px;margin-bottom:9px;display:flex;align-items:center;gap:11px;transition:all .15s}
+.q-opt:active{transform:scale(.99)}
+.q-opt .ci{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:var(--t3)}
+.q-opt.correct{background:rgba(91,175,106,.14);border-color:rgba(91,175,106,.5)}
+.q-opt.correct .ci{background:var(--ok);color:#fff}
+.q-opt.wrong{background:rgba(224,85,85,.14);border-color:rgba(224,85,85,.5)}
+.q-opt.wrong .ci{background:var(--no);color:#fff}
+.q-next{margin-top:14px;width:100%;padding:13px;background:linear-gradient(180deg,var(--gold),var(--gold-d));color:#1a1020;border:none;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:1px}
+
+.q-result{text-align:center;padding:30px 16px}
+.q-result .score{font-size:54px;color:var(--gold);font-weight:700;margin-bottom:6px}
+.q-result .s-lbl{color:var(--t2);font-size:14px;margin-bottom:24px}
+.q-result .gr{background:rgba(91,175,106,.1);border:1px solid rgba(91,175,106,.3);border-radius:12px;padding:14px;margin:16px 0;color:var(--ok);font-size:13px}
+
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;align-items:center;justify-content:center;padding:20px}
+#settingsModal{display:none!important}
+.modal-bg.on{display:flex;animation:fadeUp .2s}
+.modal{background:linear-gradient(180deg,var(--bg2),var(--bg3));border:1px solid var(--border);border-radius:16px;padding:22px;max-width:420px;width:100%}
+.modal h3{color:var(--gold);font-size:17px;margin-bottom:12px}
+.modal p{color:var(--t2);font-size:13px;line-height:1.7;margin-bottom:14px}
+.modal .token-hint{background:rgba(212,165,116,.06);border:1px solid var(--border);padding:10px 12px;border-radius:8px;font-size:12px;color:var(--t3);line-height:1.7;margin-bottom:14px}
+.modal .token-hint b{color:var(--gold)}
+.modal input{width:100%;padding:12px 14px;background:rgba(0,0,0,.35);border:1px solid var(--border);color:var(--t1);font-size:13px;border-radius:9px;font-family:monospace;margin-bottom:14px}
+.modal input:focus{outline:none;border-color:var(--gold)}
+.modal .btns{display:flex;gap:8px}
+.modal .btns button{flex:1;padding:11px;border:none;border-radius:9px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600}
+.btn-c{background:rgba(255,255,255,.06);color:var(--t2)}
+.btn-s{background:linear-gradient(180deg,var(--gold),var(--gold-d));color:#1a1020}
+
+/* Floating ball customization */
+[class*="coze-chatsdk"]{z-index:500!important}
+
+/* Narrow screen tweaks */
+@media (max-width:600px){
+  .hdr{padding:18px 0 12px}
+  .hdr h1{font-size:28px;letter-spacing:3px}
+  .hdr p{font-size:11px;margin-top:4px}
+  .tabs button{font-size:12px;padding:9px 4px}
+}
+@media (max-width:400px){
+  .cat-grid{grid-template-columns:repeat(2,1fr)}
+  .hdr h1{font-size:24px;letter-spacing:2px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hdr">
+    <h1>CIVILIZATION</h1>
+    <p>文明6 · 边玩边学</p>
+    <button class="gear" onclick="openSettings()" title="设置">⚙</button>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <main>
+    <section class="panel on" id="p-vocab"></section>
+    <section class="panel" id="p-search"></section>
+    <section class="panel" id="p-bank"></section>
+    <section class="panel" id="p-quiz"></section>
+  </main>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <h3>⚙ AI 设置</h3>
+    <p>配置 <b style="color:var(--gold)">Coze 个人访问令牌 (PAT)</b> 后,右下角浮窗可以 AI 查词、识图、翻译。不配也能用词汇表 / 生词本 / 测验(纯离线)。</p>
+    <div class="token-hint">
+      <b>怎么拿 Token:</b><br>
+      1. 打开 <b>coze.cn</b> → 左下头像 → API 管理<br>
+      2. 授权 → 个人访问令牌 → 新建<br>
+      3. 选永久有效 + Bot管理+对话权限<br>
+      4. 复制生成的 <b>pat_xxx</b>
+    </div>
+    <input type="password" id="tokenInput" placeholder="pat_..." autocomplete="off" spellcheck="false">
+    <div class="btns">
+      <button class="btn-c" onclick="closeSettings()">取消</button>
+      <button class="btn-s" onclick="saveToken()">保存并启用</button>
+    </div>
+  </div>
+</div>
+
+<!-- Coze SDK -->
+<script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.20/libs/cn/index.js"></script>
+
+<!-- Data + App -->
+<script>
+const W=[{"en":"Agriculture","zh":"农业","cat":"科技","era":"远古时代","tip":"最基础的科技，游戏开始时免费获得，允许建造农场","s":"Agriculture research complete! You can now build Farms to boost Food output.","rel":"Farm, Food, Settler","coarse":"tech"},{"en":"Animal Husbandry","zh":"畜牧业","cat":"科技","era":"远古时代","tip":"揭示马资源位置，解锁牧场和侦察骑兵","s":"To boost Animal Husbandry, build a Pasture.","rel":"Horse, Pasture, Scout","coarse":"tech"},{"en":"Pottery","zh":"制陶术","cat":"科技","era":"远古时代","tip":"解锁粮仓和神殿建筑","s":"Unlocks the Granary, which provides Food and Housing.","rel":"Granary, Shrine","coarse":"tech"},{"en":"Mining","zh":"采矿","cat":"科技","era":"远古时代","tip":"允许在丘陵建造矿山，解锁采石场","s":"To boost Mining, place your second city.","rel":"Mine, Quarry, Production","coarse":"tech"},{"en":"Sailing","zh":"航海术","cat":"科技","era":"远古时代","tip":"允许进入海岸水域，解锁渔船和桨帆船","s":"Unlocks the Galley and allows embarked units to cross Coast tiles.","rel":"Galley, Fishing Boats, Harbor","coarse":"tech"},{"en":"Astrology","zh":"占星术","cat":"科技","era":"远古时代","tip":"解锁圣地区域，是创建宗教的第一步","s":"To boost Astrology, find a Natural Wonder.","rel":"Holy Site, Shrine, Religion","coarse":"tech"},{"en":"Irrigation","zh":"灌溉","cat":"科技","era":"远古时代","tip":"解锁种植园，提升农田产出","s":"To boost Irrigation, farm a resource.","rel":"Plantation, Farm, Food","coarse":"tech"},{"en":"Writing","zh":"文字","cat":"科技","era":"远古时代","tip":"解锁学院区和图书馆","s":"Unlocks the Campus district, where knowledge is pursued.","rel":"Campus, Library, Science","coarse":"tech"},{"en":"Archery","zh":"箭术","cat":"科技","era":"远古时代","tip":"解锁弓箭手单位","s":"To boost Archery, kill a unit with a Slinger.","rel":"Archer, Ranged, Combat","coarse":"tech"},{"en":"Masonry","zh":"砌砖术","cat":"科技","era":"远古时代","tip":"解锁古代城墙和采石场改良","s":"To boost Masonry, build a Quarry.","rel":"Ancient Walls, Quarry, Defense","coarse":"tech"},{"en":"Bronze Working","zh":"青铜冶炼","cat":"科技","era":"远古时代","tip":"解锁军营区和剑士，揭示铁资源","s":"Reveals Iron on the map and unlocks the Encampment district.","rel":"Encampment, Spearman, Iron","coarse":"tech"},{"en":"Wheel","zh":"车轮","cat":"科技","era":"远古时代","tip":"解锁战车和水车建筑","s":"To boost The Wheel, mine a resource.","rel":"Heavy Chariot, Water Mill, Road","coarse":"tech"},{"en":"Celestial Navigation","zh":"天文导航","cat":"科技","era":"远古时代","tip":"解锁港口区","s":"To boost Celestial Navigation, improve 2 sea resources.","rel":"Harbor, Lighthouse, Trade Route","coarse":"tech"},{"en":"Currency","zh":"货币","cat":"科技","era":"古典时代","tip":"解锁商业中心区和市场建筑","s":"To boost Currency, make a Trade Route.","rel":"Commercial Hub, Market, Gold","coarse":"tech"},{"en":"Horseback Riding","zh":"骑术","cat":"科技","era":"古典时代","tip":"解锁骑兵单位","s":"To boost Horseback Riding, build a Pasture.","rel":"Horseman, Cavalry, Horse","coarse":"tech"},{"en":"Iron Working","zh":"炼铁术","cat":"科技","era":"古典时代","tip":"解锁剑士单位","s":"To boost Iron Working, build a Legion (or train 3 Warriors).","rel":"Swordsman, Iron, Melee","coarse":"tech"},{"en":"Construction","zh":"建筑学","cat":"科技","era":"古典时代","tip":"解锁竞技场和伐木场","s":"To boost Construction, build a Water Mill.","rel":"Arena, Lumber Mill, Amenity","coarse":"tech"},{"en":"Engineering","zh":"工程学","cat":"科技","era":"古典时代","tip":"解锁引水渠和攻城槌","s":"Unlocks the Aqueduct district and the Battering Ram.","rel":"Aqueduct, Battering Ram, Housing","coarse":"tech"},{"en":"Mathematics","zh":"数学","cat":"科技","era":"古典时代","tip":"解锁弩炮攻城单位","s":"To boost Mathematics, build 3 specialty districts.","rel":"Catapult, Siege, Range","coarse":"tech"},{"en":"Education","zh":"教育","cat":"科技","era":"中世纪","tip":"解锁大学建筑","s":"To boost Education, earn 3 Great Scientists.","rel":"University, Campus, Science","coarse":"tech"},{"en":"Apprenticeship","zh":"学徒制度","cat":"科技","era":"中世纪","tip":"矿山+1产能","s":"Grants +1 Production to all Mines.","rel":"Mine, Production, Builder","coarse":"tech"},{"en":"Stirrups","zh":"马镫","cat":"科技","era":"中世纪","tip":"解锁骑士单位","s":"Unlocks the Knight, a powerful heavy cavalry unit.","rel":"Knight, Cavalry, Medieval","coarse":"tech"},{"en":"Military Engineering","zh":"军事工程","cat":"科技","era":"中世纪","tip":"解锁中世纪城墙和军事工程师","s":"To boost Military Engineering, build an Ancient Walls.","rel":"Medieval Walls, Military Engineer, Fort","coarse":"tech"},{"en":"Machinery","zh":"机械","cat":"科技","era":"中世纪","tip":"解锁弩手单位","s":"To boost Machinery, own 3 Archers.","rel":"Crossbowman, Ranged, Lumber Mill","coarse":"tech"},{"en":"Gunpowder","zh":"火药","cat":"科技","era":"文艺复兴","tip":"解锁火枪手，揭示硝石","s":"Reveals Niter on the map and unlocks the Musketman.","rel":"Musketman, Niter, Renaissance","coarse":"tech"},{"en":"Printing","zh":"印刷术","cat":"科技","era":"文艺复兴","tip":"解锁印刷机建筑","s":"To boost Printing, build 2 Universities.","rel":"Science, Research, Eureka","coarse":"tech"},{"en":"Cartography","zh":"制图学","cat":"科技","era":"文艺复兴","tip":"允许进入远洋水域","s":"To boost Cartography, build 2 Harbors.","rel":"Ocean, Caravel, Exploration","coarse":"tech"},{"en":"Square Rigging","zh":"横帆装置","cat":"科技","era":"文艺复兴","tip":"解锁护卫舰","s":"To boost Square Rigging, kill a unit with a Musketman.","rel":"Frigate, Navy, Ocean","coarse":"tech"},{"en":"Siege Tactics","zh":"攻城战术","cat":"科技","era":"文艺复兴","tip":"解锁射石炮","s":"Unlocks the Bombard, a devastating siege weapon.","rel":"Bombard, Siege, City Attack","coarse":"tech"},{"en":"Industrialization","zh":"工业化","cat":"科技","era":"工业时代","tip":"解锁工厂，揭示煤资源","s":"To boost Industrialization, build 3 Workshops.","rel":"Factory, Coal, Production","coarse":"tech"},{"en":"Scientific Theory","zh":"科学理论","cat":"科技","era":"工业时代","tip":"解锁研究院","s":"To boost Scientific Theory, earn the Astronomy Inspiration.","rel":"Campus, Science, Research Lab","coarse":"tech"},{"en":"Ballistics","zh":"弹道学","cat":"科技","era":"工业时代","tip":"解锁野战加农炮","s":"To boost Ballistics, build 2 Forts.","rel":"Field Cannon, Artillery, Ranged","coarse":"tech"},{"en":"Rifling","zh":"膛线","cat":"科技","era":"工业时代","tip":"解锁步兵单位","s":"To boost Rifling, kill a unit with a Musketman.","rel":"Infantry, Musketman, Melee","coarse":"tech"},{"en":"Steam Power","zh":"蒸汽动力","cat":"科技","era":"工业时代","tip":"解锁铁甲舰","s":"Unlocks the Ironclad, a powerful steam-powered warship.","rel":"Ironclad, Navy, Coal","coarse":"tech"},{"en":"Electricity","zh":"电力","cat":"科技","era":"现代","tip":"解锁发电厂和海港","s":"To boost Electricity, build 3 Lighthouses.","rel":"Power Plant, Seaport, Coal","coarse":"tech"},{"en":"Radio","zh":"无线电","cat":"科技","era":"现代","tip":"解锁国家公园和广播中心","s":"To boost Radio, build a National Park.","rel":"Tourism, National Park, Broadcast Center","coarse":"tech"},{"en":"Flight","zh":"飞行","cat":"科技","era":"现代","tip":"解锁双翼飞机和机场区","s":"To boost Flight, build the Eiffel Tower.","rel":"Biplane, Aerodrome, Air Unit","coarse":"tech"},{"en":"Advanced Flight","zh":"高级航空","cat":"科技","era":"原子时代","tip":"解锁战斗机和轰炸机","s":"To boost Advanced Flight, have 3 Biplanes.","rel":"Fighter, Bomber, Air Combat","coarse":"tech"},{"en":"Rocketry","zh":"火箭技术","cat":"科技","era":"原子时代","tip":"科技胜利第一步，解锁太空港","s":"Unlocks the Spaceport district, the first step to the stars.","rel":"Science Victory, Space Race, Spaceport","coarse":"tech"},{"en":"Nuclear Fission","zh":"核裂变","cat":"科技","era":"原子时代","tip":"解锁核弹和核电站","s":"Unlocks the Manhattan Project and Nuclear Devices.","rel":"Nuclear Bomb, Nuclear Plant, Uranium","coarse":"tech"},{"en":"Computers","zh":"电脑","cat":"科技","era":"信息时代","tip":"解锁研究院最高级建筑","s":"To boost Computers, build 2 Research Labs.","rel":"Research Lab, Campus, Science","coarse":"tech"},{"en":"Satellites","zh":"卫星","cat":"科技","era":"信息时代","tip":"科技胜利：发射地球卫星","s":"Enables the Launch Earth Satellite project in your Spaceport.","rel":"Space Race, Science Victory, Spaceport","coarse":"tech"},{"en":"Robotics","zh":"机器人","cat":"科技","era":"信息时代","tip":"科技胜利：登月","s":"Enables the Launch Moon Landing project.","rel":"Moon Landing, Space Race, Production","coarse":"tech"},{"en":"Nuclear Fusion","zh":"核聚变","cat":"科技","era":"信息时代","tip":"科技胜利：火星殖民","s":"Enables the Mars Colony projects, completing the Space Race.","rel":"Mars Colony, Science Victory, Fusion","coarse":"tech"},{"en":"Code of Laws","zh":"法典","cat":"市政","era":"远古时代","tip":"第一个市政，免费研究","s":"Unlocks your first two Government policy slots and the Ilkum policy card.","rel":"Government, Policy Card, Civic Tree","coarse":"gov"},{"en":"Craftsmanship","zh":"手工业","cat":"市政","era":"远古时代","tip":"解锁工匠政策卡","s":"To boost Craftsmanship, improve 3 tiles.","rel":"Builder, Policy Card, Production","coarse":"gov"},{"en":"Foreign Trade","zh":"对外贸易","cat":"市政","era":"远古时代","tip":"解锁第一条贸易路线","s":"Grants your first Trade Route and unlocks the Trader unit.","rel":"Trader, Trade Route, Gold","coarse":"gov"},{"en":"Early Empire","zh":"早期帝国","cat":"市政","era":"远古时代","tip":"解锁殖民政策","s":"To boost Early Empire, have 6 population in your Empire.","rel":"Settler, Colonization, Expansion","coarse":"gov"},{"en":"State Workforce","zh":"国家劳动力","cat":"市政","era":"远古时代","tip":"解锁学徒经济政策","s":"To boost State Workforce, build any specialty district.","rel":"District, Production, Policy","coarse":"gov"},{"en":"Mysticism","zh":"神秘主义","cat":"市政","era":"远古时代","tip":"解锁宗教相关政策","s":"To boost Mysticism, build a Holy Site district.","rel":"Religion, Holy Site, Faith","coarse":"gov"},{"en":"Political Philosophy","zh":"政治哲学","cat":"市政","era":"古典时代","tip":"解锁第一批政体","s":"Unlocks Classical Republic, Oligarchy, and Autocracy governments.","rel":"Government, Autocracy, Oligarchy, Classical Republic","coarse":"gov"},{"en":"Drama and Poetry","zh":"戏剧与诗歌","cat":"市政","era":"古典时代","tip":"解锁剧院广场","s":"Unlocks the Theater Square district and the Great Works system.","rel":"Theater Square, Culture, Amphitheater","coarse":"gov"},{"en":"Games and Recreation","zh":"游戏与娱乐","cat":"市政","era":"古典时代","tip":"解锁娱乐中心","s":"To boost Games and Recreation, build an Arena.","rel":"Entertainment Complex, Arena, Amenity","coarse":"gov"},{"en":"Theology","zh":"神学","cat":"市政","era":"古典时代","tip":"解锁寺庙和使徒","s":"To boost Theology, build a Temple in your Holy Site.","rel":"Temple, Apostle, Religion","coarse":"gov"},{"en":"Feudalism","zh":"封建主义","cat":"市政","era":"中世纪","tip":"解锁农奴制政策，建造者+2次数","s":"Unlocks the Serfdom policy: Builders get +2 build charges.","rel":"Builder, Farm, Serfdom","coarse":"gov"},{"en":"Civil Service","zh":"文官制度","cat":"市政","era":"中世纪","tip":"解锁商业共和政体","s":"To boost Civil Service, have 6 specialty districts in your empire.","rel":"Policy Card, Government, Slot","coarse":"gov"},{"en":"Mercenaries","zh":"雇佣兵","cat":"市政","era":"中世纪","tip":"降低单位维护费","s":"Unlocks the Professional Army policy: 50% Gold discount on unit upgrades.","rel":"Upgrade, Gold, Military","coarse":"gov"},{"en":"Divine Right","zh":"君权神授","cat":"市政","era":"中世纪","tip":"解锁君主制政体","s":"Unlocks the Monarchy government: +1 Housing in cities with Walls.","rel":"Monarchy, Government, Medieval","coarse":"gov"},{"en":"Exploration","zh":"探索","cat":"市政","era":"文艺复兴","tip":"解锁商业共和政体","s":"To boost Exploration, build 2 Caravels.","rel":"Merchant Republic, Trade Route, Navy","coarse":"gov"},{"en":"The Enlightenment","zh":"启蒙运动","cat":"市政","era":"文艺复兴","tip":"解锁更多外交政策","s":"To boost The Enlightenment, earn 3 Great Scientists.","rel":"Diplomatic Policy, Renaissance, Policy","coarse":"gov"},{"en":"Nationalism","zh":"民族主义","cat":"市政","era":"工业时代","tip":"解锁军团合并功能","s":"Unlocks the ability to form Corps from like units.","rel":"Corps, Army, Military","coarse":"gov"},{"en":"Urbanization","zh":"城市化","cat":"市政","era":"工业时代","tip":"解锁邻里社区区域","s":"Unlocks the Neighborhood district, providing up to 6 Housing.","rel":"Neighborhood, Housing, Population","coarse":"gov"},{"en":"Ideology","zh":"意识形态","cat":"市政","era":"现代","tip":"解锁三大现代政体","s":"Choose an Ideology: Democracy, Communism, or Fascism.","rel":"Democracy, Communism, Fascism","coarse":"gov"},{"en":"Globalization","zh":"全球化","cat":"市政","era":"信息时代","tip":"外交胜利关键市政","s":"Each Airport makes you immune to one Spy mission.","rel":"Trade Route, Gold, Tourism","coarse":"gov"},{"en":"Settler","zh":"开拓者","cat":"单位","era":"远古时代","tip":"建立新城市，使用后消失","s":"Founds a new city. Requires 1 Population to build.","rel":"City, Settle, Expansion","coarse":"mil"},{"en":"Builder","zh":"建造者","cat":"单位","era":"远古时代","tip":"建造改良设施，默认3次使用次数","s":"Can be used 3 times to construct tile improvements.","rel":"Farm, Mine, Improvement","coarse":"mil"},{"en":"Scout","zh":"侦察兵","cat":"单位","era":"远古时代","tip":"早期探索单位，高移动力","s":"Fast, lightly armed exploration unit. Ignores movement penalties from terrain.","rel":"Exploration, Tribal Village, Movement","coarse":"mil"},{"en":"Warrior","zh":"战士","cat":"单位","era":"远古时代","tip":"基础近战单位，起始免费获得","s":"Basic melee unit of the Ancient Era. Good early scout.","rel":"Melee, Combat, Ancient","coarse":"mil"},{"en":"Slinger","zh":"投石兵","cat":"单位","era":"远古时代","tip":"早期远程单位，可升级为弓箭手","s":"Basic ranged unit. Can be upgraded to Archer with Archery.","rel":"Ranged, Archer, Upgrade","coarse":"mil"},{"en":"Archer","zh":"弓箭手","cat":"单位","era":"远古时代","tip":"经典远程单位","s":"Ranged unit with an attack range of 2. Upgrades from Slinger.","rel":"Ranged, Archery, Defense","coarse":"mil"},{"en":"Spearman","zh":"枪兵","cat":"单位","era":"远古时代","tip":"反骑兵单位","s":"Anti-cavalry unit with +10 Combat Strength vs. cavalry.","rel":"Anti-Cavalry, Bronze Working, Melee","coarse":"mil"},{"en":"Heavy Chariot","zh":"重型战车","cat":"单位","era":"远古时代","tip":"早期快速单位，平地+1移动力","s":"+1 Movement on flat terrain. Cannot move into Hills or Forest.","rel":"Cavalry, Wheel, Movement","coarse":"mil"},{"en":"Galley","zh":"桨帆船","cat":"单位","era":"远古时代","tip":"早期海军单位","s":"Basic naval melee unit. Can only operate on Coast and Lake tiles.","rel":"Navy, Coast, Sailing","coarse":"mil"},{"en":"Battering Ram","zh":"攻城槌","cat":"单位","era":"远古时代","tip":"辅助攻城单位","s":"Support unit. Adjacent melee units ignore enemy Walls when attacking.","rel":"Siege, City Attack, Walls","coarse":"mil"},{"en":"Catapult","zh":"弩炮","cat":"单位","era":"古典时代","tip":"经典攻城单位","s":"Must Set Up before attacking. Deals bonus damage to Districts.","rel":"Siege, City Attack, Range","coarse":"mil"},{"en":"Horseman","zh":"骑手","cat":"单位","era":"古典时代","tip":"快速骑兵单位","s":"Light cavalry unit with 4 Movement. Requires Horses.","rel":"Cavalry, Horse, Flanking","coarse":"mil"},{"en":"Swordsman","zh":"剑士","cat":"单位","era":"古典时代","tip":"强力近战单位，需要铁","s":"Heavy melee unit. Requires 20 Iron to train.","rel":"Iron, Melee, Iron Working","coarse":"mil"},{"en":"Crossbowman","zh":"弩手","cat":"单位","era":"中世纪","tip":"中世纪远程单位","s":"Upgraded from Archer. Strong ranged unit with 2 range.","rel":"Ranged, Machinery, Archer","coarse":"mil"},{"en":"Knight","zh":"骑士","cat":"单位","era":"中世纪","tip":"中世纪核心骑兵","s":"Heavy cavalry with high Combat Strength. Requires Horses.","rel":"Cavalry, Stirrups, Horse","coarse":"mil"},{"en":"Man-At-Arms","zh":"武装侍从","cat":"单位","era":"中世纪","tip":"中世纪近战升级","s":"Upgrade from Swordsman. Strong melee infantry of the Medieval Era.","rel":"Melee, Swordsman, Upgrade","coarse":"mil"},{"en":"Pikeman","zh":"长矛兵","cat":"单位","era":"中世纪","tip":"反骑兵单位","s":"Anti-cavalry unit. Upgrades from Spearman.","rel":"Anti-Cavalry, Knight, Defense","coarse":"mil"},{"en":"Trebuchet","zh":"投石机","cat":"单位","era":"中世纪","tip":"中世纪攻城武器","s":"Upgrades from Catapult. Must Set Up before attacking.","rel":"Siege, City Attack, Medieval","coarse":"mil"},{"en":"Musketman","zh":"火枪手","cat":"单位","era":"文艺复兴","tip":"火药时代近战，需要硝石","s":"Gunpowder melee unit. Requires 20 Niter.","rel":"Niter, Gunpowder, Melee","coarse":"mil"},{"en":"Bombard","zh":"射石炮","cat":"单位","era":"文艺复兴","tip":"强力攻城炮","s":"Heavy siege unit. Deals bonus damage to Districts and Cities.","rel":"Siege, City Attack, Renaissance","coarse":"mil"},{"en":"Caravel","zh":"轻快帆船","cat":"单位","era":"文艺复兴","tip":"可远洋航行","s":"Naval melee unit that can enter Ocean tiles.","rel":"Navy, Ocean, Cartography","coarse":"mil"},{"en":"Frigate","zh":"护卫舰","cat":"单位","era":"文艺复兴","tip":"远程海军单位","s":"Long-range naval unit. Can bombard Coast cities from 2 tiles away.","rel":"Navy, Ranged, Square Rigging","coarse":"mil"},{"en":"Line Infantry","zh":"线列步兵","cat":"单位","era":"工业时代","tip":"工业时代主力步兵","s":"Gunpowder infantry with strong Combat Strength. Requires 20 Niter.","rel":"Melee, Rifling, Industrial","coarse":"mil"},{"en":"Cavalry","zh":"骑兵","cat":"单位","era":"工业时代","tip":"工业时代快速单位","s":"Upgraded from Knight. Requires Horses and 20 Niter.","rel":"Horse, Flanking, Movement","coarse":"mil"},{"en":"Field Cannon","zh":"野战加农炮","cat":"单位","era":"工业时代","tip":"工业时代远程单位","s":"Upgrade of the Crossbowman. Must Set Up to attack.","rel":"Ranged, Ballistics, Artillery","coarse":"mil"},{"en":"Infantry","zh":"步兵","cat":"单位","era":"现代","tip":"现代基础步兵","s":"Modern melee unit. Requires 20 Oil. Upgrades from Line Infantry.","rel":"Melee, Replaceable Parts, Modern","coarse":"mil"},{"en":"Artillery","zh":"火炮","cat":"单位","era":"现代","tip":"现代远程攻城武器","s":"Long-range artillery. Must Set Up. Requires 20 Oil.","rel":"Siege, Ranged, Bombardment","coarse":"mil"},{"en":"Tank","zh":"坦克","cat":"单位","era":"现代","tip":"强力装甲单位，需要石油","s":"Heavy armored unit. Requires 20 Oil.","rel":"Oil, Armor, Modern","coarse":"mil"},{"en":"Battleship","zh":"战列舰","cat":"单位","era":"现代","tip":"主力海军单位","s":"Powerful naval unit. Requires 20 Oil.","rel":"Navy, Ranged, Oil","coarse":"mil"},{"en":"Submarine","zh":"潜艇","cat":"单位","era":"现代","tip":"隐形海军单位","s":"Stealth naval unit. Only visible to adjacent enemy units.","rel":"Navy, Stealth, Anti-Naval","coarse":"mil"},{"en":"Biplane","zh":"双翼飞机","cat":"单位","era":"现代","tip":"第一个空军单位","s":"Early air unit. Must be based in a city or Aerodrome.","rel":"Air, Aerodrome, Flight","coarse":"mil"},{"en":"Fighter","zh":"战斗机","cat":"单位","era":"原子时代","tip":"空中优势战斗机","s":"Air superiority unit. Intercepts enemy air attacks.","rel":"Air, Intercept, Strafe","coarse":"mil"},{"en":"Bomber","zh":"轰炸机","cat":"单位","era":"原子时代","tip":"空中轰炸单位","s":"Long-range bomber. Devastating against ground targets.","rel":"Air, Bombardment, Aerodrome","coarse":"mil"},{"en":"Nuclear Bomb","zh":"原子弹","cat":"单位","era":"原子时代","tip":"大规模杀伤武器","s":"Built using the Manhattan Project. Requires 1 Uranium to launch.","rel":"Uranium, WMD, Fallout","coarse":"mil"},{"en":"Thermonuclear Bomb","zh":"热核弹","cat":"单位","era":"信息时代","tip":"威力更大的核弹","s":"Built using Operation Ivy. Larger blast radius than Nuclear Bomb.","rel":"Uranium, WMD, Nuclear Fusion","coarse":"mil"},{"en":"Modern Armor","zh":"现代装甲","cat":"单位","era":"信息时代","tip":"最强陆地装甲单位","s":"The ultimate heavy cavalry unit. Requires 20 Oil.","rel":"Tank, Oil, Armor","coarse":"mil"},{"en":"Jet Fighter","zh":"喷气式战斗机","cat":"单位","era":"信息时代","tip":"最强空中战斗单位","s":"Upgrade of the Fighter. Requires 20 Aluminum.","rel":"Air, Fighter, Intercept","coarse":"mil"},{"en":"Jet Bomber","zh":"喷气式轰炸机","cat":"单位","era":"信息时代","tip":"最强空中轰炸单位","s":"Upgrade of the Bomber. Requires 20 Aluminum.","rel":"Air, Bomber, Bombardment","coarse":"mil"},{"en":"Missile Cruiser","zh":"导弹巡洋舰","cat":"单位","era":"信息时代","tip":"最强海军单位","s":"Upgrade of the Battleship. Can carry and launch nuclear missiles.","rel":"Navy, Missile, Information","coarse":"mil"},{"en":"Trader","zh":"商人","cat":"单位","era":"远古时代","tip":"建立贸易路线","s":"Establishes Trade Routes between cities for Gold and yields.","rel":"Trade Route, Gold, Food","coarse":"mil"},{"en":"Missionary","zh":"传教士","cat":"单位","era":"古典时代","tip":"传播宗教","s":"Religious unit. Use Spread Religion to convert cities.","rel":"Religion, Spread, Faith","coarse":"mil"},{"en":"Apostle","zh":"使徒","cat":"单位","era":"古典时代","tip":"强力宗教单位","s":"Advanced religious unit. Can engage in Theological Combat and choose a promotion.","rel":"Religion, Theological Combat, Evangelize","coarse":"mil"},{"en":"Inquisitor","zh":"审判官","cat":"单位","era":"古典时代","tip":"清除外来宗教","s":"Use Remove Heresy to eliminate foreign religious pressure.","rel":"Religion, Remove Heresy, Defense","coarse":"mil"},{"en":"Great General","zh":"大将军","cat":"单位","era":"远古时代","tip":"提升附近陆军战斗力","s":"Great General provides +5 Combat Strength to land units within 2 tiles.","rel":"Combat Bonus, Military, Encampment","coarse":"mil"},{"en":"Great Admiral","zh":"大海军统帅","cat":"单位","era":"远古时代","tip":"提升附近海军战斗力","s":"Great Admiral provides +5 Combat Strength to naval units within 2 tiles.","rel":"Combat Bonus, Navy, Harbor","coarse":"mil"},{"en":"Spy","zh":"间谍","cat":"单位","era":"文艺复兴","tip":"执行间谍任务","s":"Can be assigned Offensive or Defensive missions in enemy cities.","rel":"Espionage, Sabotage, Counterspy","coarse":"mil"},{"en":"Naturalist","zh":"自然学家","cat":"单位","era":"现代","tip":"建造国家公园","s":"Required to found a National Park on qualifying terrain.","rel":"National Park, Tourism, Culture Victory","coarse":"mil"},{"en":"Rock Band","zh":"摇滚乐队","cat":"单位","era":"原子时代","tip":"在他国演出获取旅游值","s":"Perform at Wonders, National Parks, Seaside Resorts, and districts for Tourism.","rel":"Tourism, Culture Victory, Concert","coarse":"mil"},{"en":"Corps","zh":"军团","cat":"单位","era":"工业时代","tip":"两单位合并","s":"Merge two identical land units into a Corps for increased Combat Strength.","rel":"Nationalism, Merge, Combat","coarse":"mil"},{"en":"Army","zh":"集团军","cat":"单位","era":"现代","tip":"三单位合并成最强编制","s":"Merge three identical land units into an Army, the strongest formation.","rel":"Mobilization, Merge, Combat","coarse":"mil"},{"en":"Embarked","zh":"登船状态","cat":"单位","era":"远古时代","tip":"陆军单位在海上航行的状态","s":"This unit is embarked and has limited combat strength.","rel":"Movement, Navy, Coast","coarse":"mil"},{"en":"Campus","zh":"学院区","cat":"区域","era":"远古时代","tip":"科研核心区域，靠山有加成","s":"Major bonus (+2 Science) for each adjacent Mountain tile.","rel":"Science, Library, University","coarse":"bld"},{"en":"Holy Site","zh":"圣地","cat":"区域","era":"远古时代","tip":"信仰核心区域，创建宗教必需","s":"Major bonus (+2 Faith) for each adjacent Natural Wonder.","rel":"Faith, Religion, Shrine","coarse":"bld"},{"en":"Encampment","zh":"军营区","cat":"区域","era":"远古时代","tip":"军事训练区，单位+经验","s":"Units trained in this city gain +25% Combat Experience.","rel":"Military, Barracks, Experience","coarse":"bld"},{"en":"Theater Square","zh":"剧院广场","cat":"区域","era":"古典时代","tip":"文化核心区域","s":"Major bonus (+2 Culture) for each adjacent Wonder.","rel":"Culture, Amphitheater, Great Work","coarse":"bld"},{"en":"Commercial Hub","zh":"商业中心","cat":"区域","era":"古典时代","tip":"金币和贸易区域","s":"Major bonus (+2 Gold) for each adjacent River tile.","rel":"Gold, Market, Trade Route","coarse":"bld"},{"en":"Harbor","zh":"港口区","cat":"区域","era":"远古时代","tip":"沿海贸易和海军区","s":"Must be built on Coast. Major bonus for adjacent City Center.","rel":"Navy, Trade Route, Lighthouse","coarse":"bld"},{"en":"Entertainment Complex","zh":"娱乐中心","cat":"区域","era":"古典时代","tip":"提供宜居度","s":"Provides Amenities from Entertainment to your cities.","rel":"Amenity, Arena, Stadium","coarse":"bld"},{"en":"Industrial Zone","zh":"工业区","cat":"区域","era":"中世纪","tip":"产能核心区域","s":"Standard bonus (+1 Production) for each adjacent Mine or Quarry.","rel":"Production, Workshop, Factory","coarse":"bld"},{"en":"Aqueduct","zh":"引水渠","cat":"区域","era":"古典时代","tip":"提供住房和淡水","s":"Must be built adjacent to City Center and Mountain, Lake, or River.","rel":"Housing, Fresh Water, Population","coarse":"bld"},{"en":"Neighborhood","zh":"邻里社区","cat":"区域","era":"工业时代","tip":"大幅增加住房","s":"Provides Housing based on Appeal of tile: up to 6 Housing.","rel":"Housing, Population, Urbanization","coarse":"bld"},{"en":"Spaceport","zh":"太空港","cat":"区域","era":"原子时代","tip":"科技胜利必需","s":"Required for Science Victory. Launch space-related projects here.","rel":"Science Victory, Space Race, Launch","coarse":"bld"},{"en":"Aerodrome","zh":"飞机场","cat":"区域","era":"现代","tip":"空军基地区域","s":"Can house air units outside of a City Center.","rel":"Fighter, Bomber, Air Unit","coarse":"bld"},{"en":"Dam","zh":"大坝","cat":"区域","era":"工业时代","tip":"防洪和电力","s":"Must be built on a Floodplain. Prevents flood damage.","rel":"Flood, Power, Hydroelectric","coarse":"bld"},{"en":"Water Park","zh":"水上乐园","cat":"区域","era":"古典时代","tip":"沿海版娱乐中心","s":"Must be built on Coast. Provides Amenities like Entertainment Complex.","rel":"Amenity, Coast, Tourism","coarse":"bld"},{"en":"Government Plaza","zh":"政府广场","cat":"区域","era":"古典时代","tip":"每个文明只能建一个","s":"Unique district. Only one per civilization. Adjacency bonus for other districts.","rel":"Government, Unique, Adjacency","coarse":"bld"},{"en":"Diplomatic Quarter","zh":"外交区","cat":"区域","era":"中世纪","tip":"外交专用区域","s":"Unique district. Only one per civilization. Provides Diplomatic Favor.","rel":"Diplomacy, Embassy, Diplomatic Favor","coarse":"bld"},{"en":"Library","zh":"图书馆","cat":"建筑","era":"远古时代","tip":"学院区基础建筑","s":"+2 Science. 1 Great Work of Writing slot.","rel":"Campus, Science, Writing","coarse":"bld"},{"en":"University","zh":"大学","cat":"建筑","era":"中世纪","tip":"学院区第二级建筑","s":"+4 Science. +1 Citizen slot. Requires Library.","rel":"Campus, Science, Education","coarse":"bld"},{"en":"Research Lab","zh":"研究院","cat":"建筑","era":"信息时代","tip":"学院区最高级建筑","s":"+5 Science. +2 Science if powered. Requires University.","rel":"Campus, Science, Computers","coarse":"bld"},{"en":"Shrine","zh":"神殿","cat":"建筑","era":"远古时代","tip":"圣地基础建筑","s":"+2 Faith. Provides Great Prophet points.","rel":"Holy Site, Faith, Religion","coarse":"bld"},{"en":"Temple","zh":"寺庙","cat":"建筑","era":"古典时代","tip":"圣地第二级建筑","s":"+4 Faith. 1 Relic slot. Requires Shrine.","rel":"Holy Site, Faith, Relic","coarse":"bld"},{"en":"Market","zh":"市场","cat":"建筑","era":"古典时代","tip":"商业中心基础建筑","s":"+3 Gold. +1 Trade Route capacity.","rel":"Commercial Hub, Gold, Currency","coarse":"bld"},{"en":"Bank","zh":"银行","cat":"建筑","era":"文艺复兴","tip":"商业中心第二级建筑","s":"+5 Gold. Requires Market.","rel":"Commercial Hub, Gold, Banking","coarse":"bld"},{"en":"Stock Exchange","zh":"证券交易所","cat":"建筑","era":"现代","tip":"商业中心最高级建筑","s":"+7 Gold. +2 Gold if powered. Requires Bank.","rel":"Commercial Hub, Gold, Economics","coarse":"bld"},{"en":"Barracks","zh":"兵营","cat":"建筑","era":"远古时代","tip":"军营区基础建筑","s":"+1 Production toward melee, anti-cavalry, and ranged units.","rel":"Encampment, Experience, Military","coarse":"bld"},{"en":"Stable","zh":"马厩","cat":"建筑","era":"远古时代","tip":"军营区骑兵向建筑","s":"+1 Production toward light and heavy cavalry units.","rel":"Encampment, Cavalry, Horse","coarse":"bld"},{"en":"Armory","zh":"军械库","cat":"建筑","era":"中世纪","tip":"军营区第二级建筑","s":"+1 Production toward all military units. Grants extra XP.","rel":"Encampment, Experience, Military","coarse":"bld"},{"en":"Military Academy","zh":"军事学院","cat":"建筑","era":"工业时代","tip":"军营区最高级建筑","s":"Required to form Corps from identical land units.","rel":"Encampment, Corps, Army","coarse":"bld"},{"en":"Amphitheater","zh":"露天剧场","cat":"建筑","era":"古典时代","tip":"剧院广场基础建筑","s":"+2 Culture. 2 Great Work of Writing slots.","rel":"Theater Square, Culture, Great Work","coarse":"bld"},{"en":"Art Museum","zh":"艺术博物馆","cat":"建筑","era":"文艺复兴","tip":"存放画作","s":"+2 Culture. 3 Great Work of Art slots.","rel":"Theater Square, Great Work, Tourism","coarse":"bld"},{"en":"Archaeological Museum","zh":"考古博物馆","cat":"建筑","era":"文艺复兴","tip":"存放文物","s":"+2 Culture. 3 Artifact slots. Unlocks Archaeologist unit.","rel":"Artifact, Archaeologist, Tourism","coarse":"bld"},{"en":"Broadcast Center","zh":"广播中心","cat":"建筑","era":"现代","tip":"剧院广场最高级建筑","s":"+4 Culture. 1 Great Work of Music slot.","rel":"Theater Square, Music, Tourism","coarse":"bld"},{"en":"Workshop","zh":"工坊","cat":"建筑","era":"中世纪","tip":"工业区基础建筑","s":"+2 Production. +1 Citizen slot.","rel":"Industrial Zone, Production, Apprenticeship","coarse":"bld"},{"en":"Factory","zh":"工厂","cat":"建筑","era":"工业时代","tip":"工业区第二级建筑","s":"+3 Production. +1 Production to adjacent cities within 6 tiles.","rel":"Industrial Zone, Production, Power","coarse":"bld"},{"en":"Power Plant","zh":"发电厂","cat":"建筑","era":"现代","tip":"工业区最高级建筑","s":"+4 Production. Provides Power to this city.","rel":"Industrial Zone, Power, Coal","coarse":"bld"},{"en":"Lighthouse","zh":"灯塔","cat":"建筑","era":"远古时代","tip":"港口区基础建筑","s":"+1 Food. +1 Gold. +1 Housing if on Coast.","rel":"Harbor, Food, Housing","coarse":"bld"},{"en":"Shipyard","zh":"造船厂","cat":"建筑","era":"中世纪","tip":"港口区第二级建筑","s":"+1 Production. +25% Production toward naval units.","rel":"Harbor, Navy, Production","coarse":"bld"},{"en":"Seaport","zh":"海港","cat":"建筑","era":"现代","tip":"港口区最高级建筑","s":"+2 Gold. Provides +1 Movement and Sight to naval units.","rel":"Harbor, Gold, Production","coarse":"bld"},{"en":"Granary","zh":"粮仓","cat":"建筑","era":"远古时代","tip":"城市中心建筑","s":"+1 Food. +2 Housing. Essential early building.","rel":"Food, Housing, Growth","coarse":"bld"},{"en":"Water Mill","zh":"水车","cat":"建筑","era":"远古时代","tip":"河边城市可建","s":"+1 Food. +1 Production. Must be built on River.","rel":"Food, Production, River","coarse":"bld"},{"en":"Monument","zh":"纪念碑","cat":"建筑","era":"远古时代","tip":"城市中心建筑","s":"+2 Culture. First building every city should build.","rel":"Culture, City Center, Growth","coarse":"bld"},{"en":"Ancient Walls","zh":"古代城墙","cat":"建筑","era":"远古时代","tip":"城市防御第一级","s":"Provides 50 Outer Defense Strength. Required for defensive buildings.","rel":"Defense, Masonry, Hit Points","coarse":"bld"},{"en":"Medieval Walls","zh":"中世纪城墙","cat":"建筑","era":"中世纪","tip":"城市防御第二级","s":"Upgrade of Ancient Walls. 100 Outer Defense Strength.","rel":"Defense, Military Engineering, Hit Points","coarse":"bld"},{"en":"Renaissance Walls","zh":"文艺复兴城墙","cat":"建筑","era":"文艺复兴","tip":"城市防御第三级","s":"Upgrade of Medieval Walls. 150 Outer Defense Strength.","rel":"Defense, Siege Tactics, Hit Points","coarse":"bld"},{"en":"Arena","zh":"竞技场","cat":"建筑","era":"古典时代","tip":"娱乐中心基础建筑","s":"+1 Amenity from Entertainment to this city.","rel":"Amenity, Entertainment Complex, Happiness","coarse":"bld"},{"en":"Zoo","zh":"动物园","cat":"建筑","era":"工业时代","tip":"娱乐中心第二级建筑","s":"+1 Amenity from Entertainment. Provides Tourism for Marsh and Rainforest.","rel":"Amenity, Entertainment Complex, Tourism","coarse":"bld"},{"en":"Stadium","zh":"体育场","cat":"建筑","era":"现代","tip":"娱乐中心最高级建筑","s":"+2 Amenities from Entertainment to this city.","rel":"Amenity, Entertainment Complex, Tourism","coarse":"bld"},{"en":"Government","zh":"政体","cat":"政府/政体","era":"古典时代","tip":"决定政策卡槽位和固有加成","s":"Chief Council: 1 Military, 1 Economic, 0 Diplomatic, 0 Wildcard slots.","rel":"Policy Card, Slot, Legacy Bonus","coarse":"gov"},{"en":"Autocracy","zh":"独裁政体","cat":"政府/政体","era":"古典时代","tip":"早期军事政体","s":"+1 additional Wildcard policy slot.","rel":"Policy Card, Classical, Government","coarse":"gov"},{"en":"Oligarchy","zh":"寡头政体","cat":"政府/政体","era":"古典时代","tip":"军事向政体","s":"+4 Combat Strength for Melee and Anti-Cavalry units.","rel":"Combat, Melee, Military","coarse":"gov"},{"en":"Classical Republic","zh":"古典共和","cat":"政府/政体","era":"古典时代","tip":"文化向政体","s":"+1 Amenity in each city with at least 1 specialty district.","rel":"Amenity, Great Person, Culture","coarse":"gov"},{"en":"Monarchy","zh":"君主制","cat":"政府/政体","era":"中世纪","tip":"中世纪防御向政体","s":"+2 Housing and +1 Amenity in cities with Medieval Walls.","rel":"Housing, Walls, Medieval","coarse":"gov"},{"en":"Theocracy","zh":"神权政体","cat":"政府/政体","era":"中世纪","tip":"宗教向政体","s":"Allows the purchase of land combat units with Faith.","rel":"Faith, Religion, Purchase","coarse":"gov"},{"en":"Merchant Republic","zh":"商业共和","cat":"政府/政体","era":"文艺复兴","tip":"贸易向政体","s":"+2 Trade Routes. +15% Production and Gold in cities with established Governors.","rel":"Trade Route, Gold, Commerce","coarse":"gov"},{"en":"Democracy","zh":"民主制","cat":"政府/政体","era":"现代","tip":"现代伟人向政体","s":"-50% Gold cost for Patronage of Great People.","rel":"Great Person, Gold, Modern","coarse":"gov"},{"en":"Communism","zh":"共产主义","cat":"政府/政体","era":"现代","tip":"现代产能向政体","s":"+4 Production per city. Immune to Spies stealing tech.","rel":"Production, Military, Modern","coarse":"gov"},{"en":"Fascism","zh":"法西斯主义","cat":"政府/政体","era":"现代","tip":"现代军事向政体","s":"+5 Combat Strength for all military units.","rel":"Combat, Military, War","coarse":"gov"},{"en":"Policy Card","zh":"政策卡","cat":"政策卡","era":"远古时代","tip":"政体槽位上的加成卡","s":"Swap policy cards when you complete a Civic (free) or at any time for Gold.","rel":"Government, Slot, Civic","coarse":"gov"},{"en":"Military Policy","zh":"军事政策","cat":"政策卡","era":"远古时代","tip":"红色政策槽","s":"Red slots accept military-related policy cards.","rel":"Policy Card, Red Slot, Military","coarse":"gov"},{"en":"Economic Policy","zh":"经济政策","cat":"政策卡","era":"远古时代","tip":"黄色政策槽","s":"Yellow slots accept economic-related policy cards.","rel":"Policy Card, Yellow Slot, Gold","coarse":"gov"},{"en":"Diplomatic Policy","zh":"外交政策","cat":"政策卡","era":"远古时代","tip":"绿色政策槽","s":"Green slots accept diplomatic-related policy cards.","rel":"Policy Card, Green Slot, City-State","coarse":"gov"},{"en":"Wildcard Policy","zh":"通配政策","cat":"政策卡","era":"远古时代","tip":"紫色政策槽，任意卡可用","s":"Wildcard slots accept any type of policy card.","rel":"Policy Card, Purple Slot, Flexibility","coarse":"gov"},{"en":"Legacy Bonus","zh":"传承加成","cat":"政策卡","era":"古典时代","tip":"长期使用同政体的累积加成","s":"Earn a Legacy Bonus by keeping your government for many turns.","rel":"Government, Bonus, Duration","coarse":"gov"},{"en":"Ilkum","zh":"工匠政策","cat":"政策卡","era":"远古时代","tip":"+30% Builder建造速度","s":"+30% Production toward Builders. Builders can build Farms without technology.","rel":"Builder, Craftsmanship, Production","coarse":"gov"},{"en":"Urban Planning","zh":"城市规划","cat":"政策卡","era":"远古时代","tip":"早期经济政策","s":"+1 Production in all cities.","rel":"Production, Code of Laws, Policy","coarse":"gov"},{"en":"Discipline","zh":"纪律","cat":"政策卡","era":"远古时代","tip":"早期军事政策","s":"+5 Combat Strength when fighting Barbarians.","rel":"Combat, Barbarian, Military","coarse":"gov"},{"en":"Survey","zh":"勘测","cat":"政策卡","era":"远古时代","tip":"侦察+视野","s":"+1 Sight for Recon units. They get +50% XP.","rel":"Scout, Vision, Recon","coarse":"gov"},{"en":"Serfdom","zh":"农奴制","cat":"政策卡","era":"中世纪","tip":"Builder+2行动次数","s":"Newly trained Builders get +2 build charges.","rel":"Builder, Feudalism, Improvement","coarse":"gov"},{"en":"Luxury Resource","zh":"奢侈资源","cat":"资源","era":"远古时代","tip":"每种提供+4宜居度给4个城市","s":"Each copy provides +1 Amenity from Luxuries to up to 4 cities.","rel":"Amenity, Trade, Happiness","coarse":"env"},{"en":"Strategic Resource","zh":"战略资源","cat":"资源","era":"远古时代","tip":"建造高级单位必需","s":"Required to train specific military units.","rel":"Iron, Horse, Niter, Oil, Uranium","coarse":"env"},{"en":"Bonus Resource","zh":"加成资源","cat":"资源","era":"远古时代","tip":"仅增加地块产出","s":"Provides extra yields to the tile it is on. Cannot be traded.","rel":"Food, Production, Harvest","coarse":"env"},{"en":"Horse","zh":"马","cat":"资源","era":"远古时代","tip":"骑兵必需战略资源","s":"Strategic resource. Required to train cavalry units. Revealed by Animal Husbandry.","rel":"Cavalry, Pasture, Animal Husbandry","coarse":"env"},{"en":"Iron","zh":"铁","cat":"资源","era":"远古时代","tip":"剑士等单位需要","s":"Strategic resource. Required for Swordsmen. Revealed by Bronze Working.","rel":"Swordsman, Mine, Bronze Working","coarse":"env"},{"en":"Niter","zh":"硝石","cat":"资源","era":"文艺复兴","tip":"火药单位需要","s":"Strategic resource. Required for Musketmen. Revealed by Gunpowder.","rel":"Musketman, Gunpowder, Mine","coarse":"env"},{"en":"Coal","zh":"煤","cat":"资源","era":"工业时代","tip":"工厂和铁甲舰需要","s":"Strategic resource. Revealed by Industrialization.","rel":"Factory, Ironclad, Power","coarse":"env"},{"en":"Oil","zh":"石油","cat":"资源","era":"现代","tip":"坦克飞机需要","s":"Strategic resource. Required for modern military units. Revealed by Combustion.","rel":"Tank, Fighter, Offshore Platform","coarse":"env"},{"en":"Uranium","zh":"铀","cat":"资源","era":"原子时代","tip":"核武器和核电站","s":"Strategic resource. Revealed by Combined Arms. Required for nuclear weapons.","rel":"Nuclear Bomb, Nuclear Plant, Fallout","coarse":"env"},{"en":"Aluminum","zh":"铝","cat":"资源","era":"原子时代","tip":"高级现代单位和太空项目","s":"Strategic resource. Revealed by Radar. Required for jet aircraft and space projects.","rel":"Jet Fighter, Space Race, Modern Armor","coarse":"env"},{"en":"Gold","zh":"金币","cat":"资源","era":"远古时代","tip":"游戏货币","s":"Spent on unit maintenance, purchases, and upgrades. Displayed in the top bar.","rel":"Income, Maintenance, Purchase","coarse":"env"},{"en":"Food","zh":"食物","cat":"资源","era":"远古时代","tip":"城市人口增长","s":"Needed for city growth. Each citizen requires 2 Food per turn.","rel":"Population, Growth, Farm","coarse":"env"},{"en":"Production","zh":"产能","cat":"资源","era":"远古时代","tip":"建造速度","s":"Determines how quickly buildings, units, and Wonders are built.","rel":"Building, Unit, Mine","coarse":"env"},{"en":"Science","zh":"科研值","cat":"资源","era":"远古时代","tip":"推动科技研究","s":"Accumulate Science to research new technologies.","rel":"Technology, Campus, Research","coarse":"env"},{"en":"Culture","zh":"文化值","cat":"资源","era":"远古时代","tip":"推动市政研究","s":"Used to unlock new Civics, Policies, and expand city borders.","rel":"Civic, Border, Theater Square","coarse":"env"},{"en":"Faith","zh":"信仰值","cat":"资源","era":"远古时代","tip":"宗教和购买","s":"Used to found and spread religion, purchase units, and more.","rel":"Religion, Holy Site, Purchase","coarse":"env"},{"en":"Tourism","zh":"旅游值","cat":"资源","era":"远古时代","tip":"文化胜利核心","s":"Attract visiting Tourists from other civilizations for a Culture Victory.","rel":"Culture Victory, Great Work, Wonder","coarse":"env"},{"en":"Diplomatic Favor","zh":"外交支持","cat":"资源","era":"远古时代","tip":"世界议会投票资源","s":"Gained from Alliances and certain buildings. Used in World Congress voting.","rel":"World Congress, Diplomatic Victory, Vote","coarse":"env"},{"en":"Wheat","zh":"小麦","cat":"资源","era":"远古时代","tip":"加成食物资源","s":"Bonus resource: +1 Food. Found on Grassland, Plains, and Floodplains.","rel":"Food, Farm, Bonus Resource","coarse":"env"},{"en":"Rice","zh":"稻米","cat":"资源","era":"远古时代","tip":"加成食物资源","s":"Bonus resource: +1 Food. Found on Grassland, Marsh, and Floodplains.","rel":"Food, Farm, Bonus Resource","coarse":"env"},{"en":"Cattle","zh":"牛","cat":"资源","era":"远古时代","tip":"加成资源","s":"Bonus resource: +1 Food. Improved by Pasture for +1 Production.","rel":"Food, Pasture, Bonus Resource","coarse":"env"},{"en":"Sheep","zh":"羊","cat":"资源","era":"远古时代","tip":"加成资源","s":"Bonus resource: +1 Food. Improved by Pasture.","rel":"Food, Pasture, Bonus Resource","coarse":"env"},{"en":"Silk","zh":"丝绸","cat":"资源","era":"远古时代","tip":"奢侈资源","s":"Luxury resource: +3 Gold. Improved by Plantation.","rel":"Amenity, Luxury, Plantation","coarse":"env"},{"en":"Spices","zh":"香料","cat":"资源","era":"远古时代","tip":"奢侈资源","s":"Luxury resource: +2 Food. Improved by Plantation.","rel":"Amenity, Luxury, Plantation","coarse":"env"},{"en":"Wine","zh":"葡萄酒","cat":"资源","era":"远古时代","tip":"奢侈资源","s":"Luxury resource: +1 Food, +1 Gold. Improved by Plantation.","rel":"Amenity, Luxury, Plantation","coarse":"env"},{"en":"Diamonds","zh":"钻石","cat":"资源","era":"远古时代","tip":"奢侈资源","s":"Luxury resource: +3 Gold. Improved by Mine.","rel":"Amenity, Luxury, Mine","coarse":"env"},{"en":"Marble","zh":"大理石","cat":"资源","era":"远古时代","tip":"奢侈资源，建奇观加速","s":"Luxury resource: +1 Culture. Improved by Quarry.","rel":"Amenity, Wonder, Quarry","coarse":"env"},{"en":"Citrus","zh":"柑橘","cat":"资源","era":"远古时代","tip":"奢侈资源","s":"Luxury resource: +2 Food. Found on Grassland and Plains.","rel":"Amenity, Luxury, Plantation","coarse":"env"},{"en":"Cocoa","zh":"可可","cat":"资源","era":"远古时代","tip":"奢侈资源","s":"Luxury resource: +1 Food, +2 Gold. Found in Rainforest.","rel":"Amenity, Luxury, Plantation","coarse":"env"},{"en":"Coffee","zh":"咖啡","cat":"资源","era":"远古时代","tip":"奢侈资源","s":"Luxury resource: +2 Culture. Found on Plains and Grassland.","rel":"Amenity, Luxury, Plantation","coarse":"env"},{"en":"Tea","zh":"茶","cat":"资源","era":"远古时代","tip":"奢侈资源","s":"Luxury resource: +2 Science. Found on Hills.","rel":"Amenity, Luxury, Plantation","coarse":"env"},{"en":"Tobacco","zh":"烟草","cat":"资源","era":"远古时代","tip":"奢侈资源","s":"Luxury resource: +4 Gold. Improved by Plantation.","rel":"Amenity, Luxury, Plantation","coarse":"env"},{"en":"Fish","zh":"鱼","cat":"资源","era":"远古时代","tip":"加成资源","s":"Bonus resource: +1 Food. Improved by Fishing Boats.","rel":"Food, Fishing Boats, Coast","coarse":"env"},{"en":"Whales","zh":"鲸鱼","cat":"资源","era":"远古时代","tip":"加成资源","s":"Bonus resource: +1 Food, +1 Production. Improved by Fishing Boats.","rel":"Food, Fishing Boats, Ocean","coarse":"env"},{"en":"Declaration of War","zh":"宣战","cat":"外交","era":"远古时代","tip":"对敌方宣战","s":"Gilgamesh has declared a Surprise War on you! Your relationship is now at war.","rel":"War, Casus Belli, Grievance","coarse":"gp"},{"en":"Peace Treaty","zh":"和平条约","cat":"外交","era":"远古时代","tip":"结束战争","s":"Peace Treaty signed with Rome. No further hostilities for at least 15 turns.","rel":"War, Negotiation, Deal","coarse":"gp"},{"en":"Trade Agreement","zh":"贸易协定","cat":"外交","era":"远古时代","tip":"资源交换","s":"Propose a Deal to exchange resources, Gold, or other items.","rel":"Gold, Resource, Deal","coarse":"gp"},{"en":"Alliance","zh":"同盟","cat":"外交","era":"中世纪","tip":"深度合作关系","s":"Form a Research Alliance for mutual Science bonus from Trade Routes.","rel":"Friend, Cooperation, Level","coarse":"gp"},{"en":"Denounce","zh":"谴责","cat":"外交","era":"远古时代","tip":"公开声明不满","s":"Gandhi has denounced you! Your relationship has soured.","rel":"Relationship, Reputation, War","coarse":"gp"},{"en":"Embassy","zh":"大使馆","cat":"外交","era":"远古时代","tip":"看到对方首都","s":"Establishing an Embassy reveals the Capital's location and provides gossip.","rel":"Visibility, Relationship, Delegation","coarse":"gp"},{"en":"Delegation","zh":"代表团","cat":"外交","era":"远古时代","tip":"派遣友好使团","s":"Sending a Delegation costs 25 Gold and unlocks access to that civilization.","rel":"Relationship, Embassy, Friendship","coarse":"gp"},{"en":"Open Borders","zh":"开放边境","cat":"外交","era":"古典时代","tip":"允许对方军队通过","s":"Open Borders allow Civilian and Military units to cross each other's territory freely.","rel":"Movement, Territory, Agreement","coarse":"gp"},{"en":"Grievance","zh":"不满","cat":"外交","era":"远古时代","tip":"外交冲突度量","s":"Your Grievances with Montezuma are decaying over time.","rel":"Diplomacy, War, Reputation","coarse":"gp"},{"en":"Casus Belli","zh":"开战理由","cat":"外交","era":"中世纪","tip":"正当战争理由","s":"A Casus Belli reduces Grievances generated by declaring war.","rel":"War, Grievance, Warmonger","coarse":"gp"},{"en":"Warmonger","zh":"好战者","cat":"外交","era":"远古时代","tip":"好战负面名声","s":"Excessive Grievances will brand you a Warmonger.","rel":"Diplomacy, War, Grievance","coarse":"gp"},{"en":"Suzerain","zh":"宗主国","cat":"外交","era":"古典时代","tip":"城邦最多影响力文明","s":"You are the Suzerain of Buenos Aires. Receive their unique bonus.","rel":"City-State, Envoy, Bonus","coarse":"gp"},{"en":"Envoy","zh":"使者","cat":"外交","era":"古典时代","tip":"派往城邦增加影响力","s":"Send 1 Envoy to become Suzerain; 3 or 6 for escalating bonuses.","rel":"City-State, Suzerain, Influence","coarse":"gp"},{"en":"World Congress","zh":"世界议会","cat":"外交","era":"中世纪","tip":"全球外交会议","s":"The World Congress has been convened. Cast your votes on proposed Resolutions.","rel":"Diplomatic Victory, Vote, Resolution","coarse":"gp"},{"en":"Emergency","zh":"紧急事件","cat":"外交","era":"中世纪","tip":"全球联合事件","s":"An Emergency has been declared! Join to receive rewards upon success.","rel":"World Congress, Cooperation, Reward","coarse":"gp"},{"en":"Friendship","zh":"友谊","cat":"外交","era":"远古时代","tip":"基本正面外交关系","s":"Declare Friendship to show goodwill and unlock Alliance options.","rel":"Alliance, Relationship, Diplomacy","coarse":"gp"},{"en":"Gossip","zh":"八卦","cat":"外交","era":"远古时代","tip":"通过大使馆获得的情报","s":"Gossip: Gilgamesh trained a unit.","rel":"Embassy, Intel, Diplomacy","coarse":"gp"},{"en":"Grassland","zh":"草原","cat":"地形","era":"远古时代","tip":"基础肥沃地形","s":"Grassland: 2 Food, 0 Production. Workable from 1 tile away.","rel":"Food, Farm, Flat","coarse":"env"},{"en":"Plains","zh":"平原","cat":"地形","era":"远古时代","tip":"基础平衡地形","s":"Plains: 1 Food, 1 Production. Well-balanced terrain.","rel":"Food, Production, Balanced","coarse":"env"},{"en":"Desert","zh":"沙漠","cat":"地形","era":"远古时代","tip":"无产出基础地形","s":"Desert: 0 Food, 0 Production, 0 Gold. Valuable with Petra wonder.","rel":"Petra, Oasis, No Yield","coarse":"env"},{"en":"Tundra","zh":"冻原","cat":"地形","era":"远古时代","tip":"寒冷低产地形","s":"Tundra: 1 Food. Low-yield terrain in polar regions.","rel":"Cold, St. Basil, Low Yield","coarse":"env"},{"en":"Snow","zh":"雪地","cat":"地形","era":"远古时代","tip":"最差地形","s":"Snow: 0 yields. The harshest terrain in the game.","rel":"Cold, No Yield, Avoid","coarse":"env"},{"en":"Coast","zh":"海岸","cat":"地形","era":"远古时代","tip":"浅水区","s":"Coast: 1 Food, 1 Gold. Shallow water adjacent to land.","rel":"Harbor, Fish, Navy","coarse":"env"},{"en":"Ocean","zh":"海洋","cat":"地形","era":"文艺复兴","tip":"深水区，需制图学","s":"Ocean: 1 Food. Deep water. Requires Cartography to enter.","rel":"Cartography, Navy, Deep Water","coarse":"env"},{"en":"Hills","zh":"丘陵","cat":"地形","era":"远古时代","tip":"地形特征，+1产能","s":"Hills: +1 Production. Can be Mined. Gives defensive bonus.","rel":"Mine, Production, Defense","coarse":"env"},{"en":"Mountain","zh":"山脉","cat":"地形","era":"远古时代","tip":"不可通行","s":"Mountain: Impassable. Adjacent Campus districts get bonus Science.","rel":"Campus, Impassable, Holy Site","coarse":"env"},{"en":"Forest","zh":"森林","cat":"地形","era":"远古时代","tip":"+1产能，可砍伐","s":"Forest: +1 Production. Can be chopped for production boost.","rel":"Production, Lumber Mill, Chop","coarse":"env"},{"en":"Rainforest","zh":"雨林","cat":"地形","era":"远古时代","tip":"+1食物","s":"Rainforest: +1 Food. Provides adjacency for Campus districts.","rel":"Campus, Science, Food","coarse":"env"},{"en":"Marsh","zh":"沼泽","cat":"地形","era":"远古时代","tip":"减速，可排干","s":"Marsh: +1 Food. -1 Movement for land units. Can be drained.","rel":"Movement, Drain, Builder","coarse":"env"},{"en":"Floodplain","zh":"泛滥平原","cat":"地形","era":"远古时代","tip":"高产但有洪水风险","s":"Floodplains: +3 Food. Subject to periodic flooding.","rel":"Food, Flood, Dam","coarse":"env"},{"en":"River","zh":"河流","cat":"地形","era":"远古时代","tip":"淡水加成","s":"Cities next to a River get +2 Housing and Fresh Water.","rel":"Housing, Fresh Water, Movement","coarse":"env"},{"en":"Reef","zh":"珊瑚礁","cat":"地形","era":"远古时代","tip":"海上地形特征","s":"Reef: +1 Food, +1 Production. Special coastal feature.","rel":"Coast, Food, Production","coarse":"env"},{"en":"Oasis","zh":"绿洲","cat":"地形","era":"远古时代","tip":"沙漠中的肥沃点","s":"Oasis: +3 Food, +1 Faith. Provides Fresh Water in the Desert.","rel":"Desert, Food, Faith","coarse":"env"},{"en":"Natural Wonder","zh":"自然奇观","cat":"自然奇观","era":"远古时代","tip":"独特地形","s":"Discovering a Natural Wonder grants +1 Era Score.","rel":"Era Score, Bonus, Exploration","coarse":"env"},{"en":"Mount Everest","zh":"珠穆朗玛峰","cat":"自然奇观","era":"远古时代","tip":"自然奇观，信仰加成","s":"Mount Everest: +2 Faith. Adjacent tiles +1 Appeal.","rel":"Natural Wonder, Faith, Mountain","coarse":"env"},{"en":"Grand Canyon","zh":"大峡谷","cat":"自然奇观","era":"远古时代","tip":"自然奇观，金币加成","s":"Grand Canyon: +4 Appeal to adjacent tiles. +2 Gold.","rel":"Natural Wonder, Tourism, Appeal","coarse":"env"},{"en":"Great Barrier Reef","zh":"大堡礁","cat":"自然奇观","era":"远古时代","tip":"海上自然奇观","s":"Great Barrier Reef: +3 Food, +2 Science. Two-tile Natural Wonder.","rel":"Natural Wonder, Coast, Science","coarse":"env"},{"en":"Cliffs of Dover","zh":"多佛白崖","cat":"自然奇观","era":"远古时代","tip":"沿海自然奇观","s":"Cliffs of Dover: +3 Appeal to adjacent tiles. +2 Culture.","rel":"Natural Wonder, Appeal, Culture","coarse":"env"},{"en":"Religion","zh":"宗教","cat":"宗教","era":"远古时代","tip":"通过大预言家创建","s":"Found a Religion by using a Great Prophet in a Holy Site.","rel":"Great Prophet, Holy Site, Belief","coarse":"rel"},{"en":"Pantheon","zh":"万神殿","cat":"宗教","era":"远古时代","tip":"宗教前置，+25信仰自动获得","s":"You have accumulated 25 Faith. Choose a Pantheon belief.","rel":"Faith, Belief, Early Game","coarse":"rel"},{"en":"Belief","zh":"信条","cat":"宗教","era":"远古时代","tip":"宗教组成部分","s":"Choose a Follower Belief, Worship Belief, and Founder Belief for your religion.","rel":"Religion, Founder Belief, Follower Belief","coarse":"rel"},{"en":"Great Prophet","zh":"大预言家","cat":"宗教","era":"远古时代","tip":"创建宗教的伟人","s":"A Great Prophet has emerged! Use them to found a Religion.","rel":"Religion, Holy Site, Faith","coarse":"rel"},{"en":"Theological Combat","zh":"神学战斗","cat":"宗教","era":"古典时代","tip":"宗教单位战斗","s":"Initiate Theological Combat against rival Apostles for religious pressure.","rel":"Apostle, Religion, Spread","coarse":"rel"},{"en":"Holy City","zh":"圣城","cat":"宗教","era":"远古时代","tip":"宗教创建地","s":"Your Holy City is where the religion was founded. It generates extra religious pressure.","rel":"Religion, Great Prophet, Capital","coarse":"rel"},{"en":"Convert","zh":"皈依","cat":"宗教","era":"古典时代","tip":"城市转信宗教","s":"City has converted to Christianity. Your religion pressure is dominant here.","rel":"Missionary, Apostle, Religious Victory","coarse":"rel"},{"en":"Relic","zh":"圣物","cat":"宗教","era":"古典时代","tip":"寺庙存放物品","s":"Relic slot: generates +4 Faith, +8 Tourism when placed in a Temple.","rel":"Temple, Faith, Tourism","coarse":"rel"},{"en":"Religious Pressure","zh":"宗教压力","cat":"宗教","era":"远古时代","tip":"宗教传播机制","s":"This city is under heavy religious pressure from Buddhism.","rel":"Religion, Spread, Conversion","coarse":"rel"},{"en":"Evangelize Belief","zh":"传道信条","cat":"宗教","era":"古典时代","tip":"使徒特殊能力","s":"Use an Apostle to Evangelize and add a Belief to your religion.","rel":"Apostle, Belief, Religion","coarse":"rel"},{"en":"Remove Heresy","zh":"清除异端","cat":"宗教","era":"古典时代","tip":"审判官能力","s":"Inquisitor ability: removes all foreign religious pressure from a city.","rel":"Inquisitor, Religion, Defense","coarse":"rel"},{"en":"Domination Victory","zh":"统治胜利","cat":"胜利条件","era":"远古时代","tip":"占领所有原始首都","s":"Capture every other civ's original Capital to achieve a Domination Victory.","rel":"Capital, War, Conquest","coarse":"gp"},{"en":"Science Victory","zh":"科技胜利","cat":"胜利条件","era":"信息时代","tip":"完成太空竞赛","s":"Complete all space projects (Satellite, Moon, Mars) for a Science Victory.","rel":"Spaceport, Space Race, Technology","coarse":"gp"},{"en":"Culture Victory","zh":"文化胜利","cat":"胜利条件","era":"现代","tip":"旅游文化吸引游客","s":"Attract more visiting Tourists than any civ's domestic Tourists.","rel":"Tourism, Great Work, Wonder","coarse":"gp"},{"en":"Religious Victory","zh":"宗教胜利","cat":"胜利条件","era":"古典时代","tip":"全球皈依宗教","s":"Every civilization has a majority of cities following your religion.","rel":"Religion, Missionary, Apostle","coarse":"gp"},{"en":"Diplomatic Victory","zh":"外交胜利","cat":"胜利条件","era":"现代","tip":"获得外交胜利点","s":"Accumulate 20 Diplomatic Victory Points in the World Congress.","rel":"World Congress, Diplomatic Favor, Vote","coarse":"gp"},{"en":"Score Victory","zh":"分数胜利","cat":"胜利条件","era":"远古时代","tip":"回合到期最高分","s":"If the turn limit is reached, the civ with the highest score wins.","rel":"Turn Limit, Score, Default","coarse":"gp"},{"en":"Era Score","zh":"时代分数","cat":"游戏机制","era":"远古时代","tip":"决定下个时代性质","s":"You've earned 8 Era Score! You are entering a Golden Age.","rel":"Golden Age, Dark Age, Historic Moment","coarse":"gp"},{"en":"Historic Moment","zh":"历史时刻","cat":"游戏机制","era":"远古时代","tip":"重大事件产生时代分","s":"Historic Moment: You've built your first wonder. +2 Era Score.","rel":"Era Score, Achievement, Timeline","coarse":"gp"},{"en":"Dedication","zh":"奉献","cat":"游戏机制","era":"远古时代","tip":"时代开始选择的目标","s":"Choose a Dedication for this age to earn Era Score from specific actions.","rel":"Era, Golden Age, Bonus","coarse":"gp"},{"en":"Loyalty","zh":"忠诚度","cat":"游戏机制","era":"远古时代","tip":"城市对文明的忠诚值","s":"This city's Loyalty is falling! Nearby civilizations are pulling it away.","rel":"Free City, Governor, Pressure","coarse":"gp"},{"en":"Free City","zh":"自由城市","cat":"游戏机制","era":"远古时代","tip":"忠诚度为零反叛的城市","s":"This city has revolted and become a Free City!","rel":"Loyalty, Rebellion, Independence","coarse":"gp"},{"en":"Governor","zh":"总督","cat":"游戏机制","era":"远古时代","tip":"城市领袖","s":"Appoint a Governor and assign them to a city for powerful bonuses.","rel":"Loyalty, City, Promotion","coarse":"gp"},{"en":"Amenity","zh":"宜居度","cat":"游戏机制","era":"远古时代","tip":"市民幸福度","s":"This city is Ecstatic with +6 amenities from Luxuries.","rel":"Luxury Resource, Entertainment, Happiness","coarse":"gp"},{"en":"Housing","zh":"住房","cat":"游戏机制","era":"远古时代","tip":"人口上限","s":"Your city cannot grow because it has reached Housing limit.","rel":"Population, Growth, Aqueduct","coarse":"gp"},{"en":"Population","zh":"人口","cat":"游戏机制","era":"远古时代","tip":"市民数量","s":"Your city has grown! Population is now 5.","rel":"Growth, Food, Housing","coarse":"gp"},{"en":"Yield","zh":"产出","cat":"游戏机制","era":"远古时代","tip":"地块资源总称","s":"This tile yields 2 Food, 1 Production, 0 Gold.","rel":"Food, Production, Gold","coarse":"gp"},{"en":"Eureka","zh":"尤里卡","cat":"游戏机制","era":"远古时代","tip":"完成条件加速科技50%","s":"Eureka! Your research into Pottery has been boosted.","rel":"Technology, Boost, Research","coarse":"gp"},{"en":"Inspiration","zh":"灵感","cat":"游戏机制","era":"远古时代","tip":"完成条件加速市政50%","s":"Inspiration! Your research into Craftsmanship has been boosted.","rel":"Civic, Boost, Research","coarse":"gp"},{"en":"Appeal","zh":"魅力值","cat":"游戏机制","era":"远古时代","tip":"地块吸引力","s":"Tile Appeal: Charming (+2). Great for building a Seaside Resort.","rel":"Tourism, National Park, Seaside Resort","coarse":"gp"},{"en":"Power","zh":"电力","cat":"游戏机制","era":"工业时代","tip":"工业后期建筑需要电力","s":"This city has Power. Certain buildings gain bonus yields.","rel":"Coal, Oil, Power Plant","coarse":"gp"},{"en":"Climate Change","zh":"气候变化","cat":"游戏机制","era":"工业时代","tip":"海平面上升","s":"Phase III Climate Change: more frequent flooding and droughts.","rel":"CO2, Sea Level, Flood","coarse":"gp"},{"en":"CO2 Emissions","zh":"二氧化碳排放","cat":"游戏机制","era":"工业时代","tip":"化石燃料产生的污染","s":"Your cities are producing 145 CO2 Emissions per turn.","rel":"Climate Change, Coal, Oil","coarse":"gp"},{"en":"Adjacency Bonus","zh":"相邻加成","cat":"游戏机制","era":"远古时代","tip":"区域周边加成","s":"Campus placement: +4 Science adjacency bonus.","rel":"District, Bonus, Planning","coarse":"gp"},{"en":"Harvest","zh":"收获","cat":"游戏机制","era":"远古时代","tip":"移除资源立即获得产出","s":"Harvest this Wheat for +40 Food instantly.","rel":"Builder, Resource, Instant","coarse":"gp"},{"en":"Chop","zh":"砍伐","cat":"游戏机制","era":"远古时代","tip":"砍伐森林获得产能","s":"Remove Forest for +30 Production instantly.","rel":"Forest, Production, Builder","coarse":"gp"},{"en":"Trade Route","zh":"贸易路线","cat":"游戏机制","era":"远古时代","tip":"城市间贸易","s":"Trade Route to Athens established. Yields: +2 Gold, +1 Science.","rel":"Trader, Gold, Food","coarse":"gp"},{"en":"Flanking","zh":"侧翼","cat":"游戏机制","era":"远古时代","tip":"侧面攻击战斗加成","s":"+2 Combat Strength per adjacent friendly unit (Flanking Bonus).","rel":"Combat, Bonus, Position","coarse":"gp"},{"en":"Zone of Control","zh":"控制区域","cat":"游戏机制","era":"远古时代","tip":"军事单位移动限制","s":"Enemy Zone of Control: Movement ends when entering this tile.","rel":"Movement, Military, Block","coarse":"gp"},{"en":"Pillage","zh":"掠夺","cat":"游戏机制","era":"远古时代","tip":"破坏改良设施","s":"Pillage enemy Farms for Food, Mines for Production, etc.","rel":"Military, Improvement, Heal","coarse":"gp"},{"en":"Settle","zh":"建城","cat":"游戏机制","era":"远古时代","tip":"开拓者建立新城","s":"Found City: Settler will establish a new city on this tile.","rel":"Settler, City, Foundation","coarse":"gp"},{"en":"Annex","zh":"吞并","cat":"游戏机制","era":"远古时代","tip":"接管占领城市","s":"Annex this conquered city to make it fully part of your empire.","rel":"Conquest, City, Occupation","coarse":"gp"},{"en":"Raze","zh":"夷平","cat":"游戏机制","era":"远古时代","tip":"摧毁占领城市","s":"Raze this city to completely destroy it over several turns.","rel":"Conquest, Destroy, War","coarse":"gp"},{"en":"Great Work","zh":"杰作","cat":"游戏机制","era":"古典时代","tip":"文化旅游核心","s":"Great Work of Writing: +2 Culture, +4 Tourism.","rel":"Tourism, Museum, Theater Square","coarse":"gp"},{"en":"Patronage","zh":"赞助","cat":"游戏机制","era":"远古时代","tip":"用金币或信仰招募伟人","s":"Patronize a Great Person for 250 Gold or 250 Faith to recruit them instantly.","rel":"Great Person, Gold, Faith","coarse":"gp"},{"en":"Experience","zh":"经验值","cat":"游戏机制","era":"远古时代","tip":"单位升级需要","s":"Your unit gained 10 XP from the combat. Need 15 more to promote.","rel":"Promotion, Combat, Level","coarse":"gp"},{"en":"Fortify","zh":"驻防","cat":"游戏机制","era":"远古时代","tip":"原地防御","s":"Fortify until healed: Unit stays put and heals each turn (+3 Combat Strength).","rel":"Defense, Heal, Unit","coarse":"gp"},{"en":"Heal","zh":"治疗","cat":"游戏机制","era":"远古时代","tip":"恢复生命值","s":"Units heal 20 HP per turn in friendly territory, 10 HP in neutral.","rel":"HP, Fortify, Unit","coarse":"gp"},{"en":"Combat Strength","zh":"战斗力","cat":"游戏机制","era":"远古时代","tip":"单位战斗能力值","s":"Melee unit with 38 Combat Strength vs enemy with 32 CS.","rel":"Combat, Unit, Bonus","coarse":"gp"},{"en":"Ranged Strength","zh":"远程战斗力","cat":"游戏机制","era":"远古时代","tip":"远程攻击力","s":"Archer has 25 Ranged Strength. Can attack from 2 tiles.","rel":"Ranged, Attack, Unit","coarse":"gp"},{"en":"Health","zh":"生命值/血量","cat":"游戏机制","era":"远古时代","tip":"单位HP","s":"Your unit has 85/100 Health. It will heal 20 HP next turn.","rel":"HP, Combat, Damage","coarse":"gp"},{"en":"Movement","zh":"移动力","cat":"游戏机制","era":"远古时代","tip":"每回合可移动格数","s":"This unit has 2 Movement points remaining this turn.","rel":"Unit, Turn, Terrain","coarse":"gp"},{"en":"Sight","zh":"视野","cat":"游戏机制","era":"远古时代","tip":"单位视野范围","s":"This unit has 2 Sight, revealing tiles within 2 hexes.","rel":"Vision, Scout, Terrain","coarse":"gp"},{"en":"Breathtaking","zh":"令人惊叹","cat":"游戏机制","era":"远古时代","tip":"最高地块魅力值","s":"This tile's Appeal is Breathtaking (+4). Perfect for Seaside Resort or National Park.","rel":"Appeal, Tourism, National Park","coarse":"gp"},{"en":"Charming","zh":"迷人","cat":"游戏机制","era":"远古时代","tip":"第二级地块魅力值","s":"Charming Appeal (+2): Qualifies for Neighborhood (6 Housing) and National Parks.","rel":"Appeal, Neighborhood, Tourism","coarse":"gp"},{"en":"Disgusting","zh":"恶心","cat":"游戏机制","era":"远古时代","tip":"最低地块魅力值","s":"Disgusting Appeal (-4): Caused by adjacent industrial zones and strategic resources.","rel":"Appeal, Industrial, Negative","coarse":"gp"},{"en":"Discover Natural Wonder","zh":"发现自然奇观","cat":"游戏机制","era":"远古时代","tip":"探索奖励","s":"You have discovered the Great Barrier Reef! +1 Era Score.","rel":"Natural Wonder, Era Score, Exploration","coarse":"gp"},{"en":"Goody Hut","zh":"部落村庄","cat":"游戏机制","era":"远古时代","tip":"探索奖励点","s":"You found a Tribal Village (Goody Hut)! Rewards: Gold, Faith, Relic, or free Scout.","rel":"Exploration, Scout, Reward","coarse":"gp"},{"en":"Barbarian","zh":"蛮族","cat":"游戏机制","era":"远古时代","tip":"中立敌对势力","s":"A Barbarian Encampment has been spotted! Destroy it for rewards.","rel":"Combat, Encampment, Enemy","coarse":"gp"},{"en":"Barbarian Encampment","zh":"蛮族营地","cat":"游戏机制","era":"远古时代","tip":"蛮族聚集地","s":"Clearing a Barbarian Encampment grants 25 Gold and XP for your units.","rel":"Barbarian, Combat, Reward","coarse":"gp"},{"en":"Scout Report","zh":"侦察报告","cat":"游戏机制","era":"远古时代","tip":"被动情报收集","s":"Scout reports enemy troops gathering near your border.","rel":"Scout, Exploration, Intel","coarse":"gp"},{"en":"Accumulate Strategic Resource","zh":"积累战略资源","cat":"游戏机制","era":"远古时代","tip":"战略资源每回合积累","s":"You gain 1 Iron per turn from each accessible Iron resource.","rel":"Strategic Resource, Turn, Iron","coarse":"gp"},{"en":"Diplomatic Service","zh":"外交服务","cat":"游戏机制","era":"现代","tip":"现代外交功能","s":"Diplomatic Service unlocked: Additional Spy slots and Diplomatic Favor options.","rel":"Spy, Diplomatic Favor, Modern","coarse":"gp"},{"en":"Great Person Points","zh":"伟人点数","cat":"游戏机制","era":"远古时代","tip":"获得伟人所需","s":"Great Scientist Points: +3 per turn from your Campus. Next recruit at 250 GPP.","rel":"Great Person, Recruit, District","coarse":"gp"},{"en":"Emergency Vote","zh":"紧急投票","cat":"游戏机制","era":"中世纪","tip":"世界议会紧急事件","s":"Emergency Vote: Should we invade Ottoman Empire? Yes/No.","rel":"World Congress, Emergency, Vote","coarse":"gp"},{"en":"World Congress Resolution","zh":"世界议会决议","cat":"游戏机制","era":"中世纪","tip":"议会投票事项","s":"Resolution: Global Peace Accord. Your vote: Favor / Abstain / Oppose.","rel":"World Congress, Vote, Diplomatic Favor","coarse":"gp"},{"en":"Golden Age","zh":"黄金时代","cat":"时代","era":"远古时代","tip":"繁荣时期，高时代分触发","s":"You've entered a Golden Age! Choose a Dedication for bonus effects.","rel":"Era Score, Dedication, Bonus","coarse":"gp"},{"en":"Dark Age","zh":"黑暗时代","cat":"时代","era":"远古时代","tip":"困难时期，低时代分触发","s":"You've entered a Dark Age. Loyalty penalties apply, but special policies unlock.","rel":"Era Score, Loyalty, Penalty","coarse":"gp"},{"en":"Heroic Age","zh":"英雄时代","cat":"时代","era":"远古时代","tip":"从黑暗进入黄金","s":"You've entered a Heroic Age! Choose 3 Dedications instead of 1.","rel":"Dark Age, Golden Age, Dedication","coarse":"gp"},{"en":"Normal Age","zh":"正常时代","cat":"时代","era":"远古时代","tip":"默认时代状态","s":"You've entered a Normal Age. Choose one Dedication.","rel":"Era Score, Dedication, Default","coarse":"gp"},{"en":"Great Person","zh":"伟人","cat":"伟人","era":"远古时代","tip":"特殊能力单位","s":"Recruit Mary Leakey (Classical Era Great Scientist) for 250 Great Person Points.","rel":"Great Points, District, Patronage","coarse":"rel"},{"en":"Great Scientist","zh":"大科学家","cat":"伟人","era":"古典时代","tip":"科研加成","s":"Great Scientist: Triggers the Eureka moment for any 2 random technologies from the Industrial era or earlier.","rel":"Science, Campus, Technology","coarse":"rel"},{"en":"Great Engineer","zh":"大工程师","cat":"伟人","era":"古典时代","tip":"产能和奇观加成","s":"Great Engineer: Completes 20% of the construction of current Wonder in this city.","rel":"Production, Wonder, Industrial Zone","coarse":"rel"},{"en":"Great Merchant","zh":"大商人","cat":"伟人","era":"古典时代","tip":"金币和贸易","s":"Great Merchant: Grants 100 Gold and 1 Envoy. Activates in a Commercial Hub.","rel":"Gold, Trade Route, Commercial Hub","coarse":"rel"},{"en":"Great Artist","zh":"大艺术家","cat":"伟人","era":"文艺复兴","tip":"创作画作","s":"Great Artist: Creates 3 Great Works of Art when activated in a Theater Square.","rel":"Great Work, Art Museum, Tourism","coarse":"rel"},{"en":"Great Writer","zh":"大作家","cat":"伟人","era":"古典时代","tip":"创作文学","s":"Great Writer: Creates 2 Great Works of Writing.","rel":"Great Work, Amphitheater, Culture","coarse":"rel"},{"en":"Great Musician","zh":"大音乐家","cat":"伟人","era":"文艺复兴","tip":"创作音乐","s":"Great Musician: Creates 2 Great Works of Music in a Broadcast Center.","rel":"Great Work, Tourism, Broadcast Center","coarse":"rel"},{"en":"Great Admiral","zh":"大海军统帅","cat":"伟人","era":"古典时代","tip":"海军加成","s":"Great Admiral ability: +5 Combat Strength to naval units within 2 tiles.","rel":"Navy, Harbor, Combat","coarse":"rel"},{"en":"Great General","zh":"大将军","cat":"伟人","era":"古典时代","tip":"陆军加成","s":"Great General ability: +5 Combat Strength to land units within 2 tiles.","rel":"Military, Encampment, Combat","coarse":"rel"},{"en":"Great Prophet","zh":"大预言家","cat":"伟人","era":"远古时代","tip":"创建宗教","s":"Great Prophet: Founds a Religion. Limited number available per game.","rel":"Religion, Holy Site, Faith","coarse":"rel"},{"en":"Pyramids","zh":"金字塔","cat":"世界奇观","era":"远古时代","tip":"建造者+1行动","s":"The Pyramids: +1 free Builder. +2 Culture. Must be built on Desert.","rel":"Builder, Desert, Ancient","coarse":"wnd"},{"en":"Stonehenge","zh":"巨石阵","cat":"世界奇观","era":"远古时代","tip":"免费大预言家","s":"Stonehenge: +2 Faith. Grants a free Great Prophet. Must be built adjacent to Stone.","rel":"Religion, Great Prophet, Faith","coarse":"wnd"},{"en":"Great Library","zh":"大图书馆","cat":"世界奇观","era":"古典时代","tip":"+2科研值","s":"Great Library: +2 Science. 2 Great Work of Writing slots. Grants a Eureka every turn.","rel":"Science, Eureka, Campus","coarse":"wnd"},{"en":"Colosseum","zh":"罗马斗兽场","cat":"世界奇观","era":"古典时代","tip":"周边城市宜居度加成","s":"Colosseum: +3 Culture. +2 Amenities and +2 Loyalty for all cities within 6 tiles.","rel":"Amenity, Entertainment, Culture","coarse":"wnd"},{"en":"Petra","zh":"佩特拉","cat":"世界奇观","era":"古典时代","tip":"沙漠产出加成","s":"Petra: +2 Food, +2 Gold, +1 Production on Desert tiles. Must be built on Desert.","rel":"Desert, Food, Gold","coarse":"wnd"},{"en":"Oracle","zh":"神谕所","cat":"世界奇观","era":"古典时代","tip":"伟人加速","s":"Oracle: +1 Culture and +1 Faith. All city districts cost -25% Faith to purchase.","rel":"Great Person, Faith, District","coarse":"wnd"},{"en":"Hanging Gardens","zh":"空中花园","cat":"世界奇观","era":"远古时代","tip":"全城+15%增长","s":"Hanging Gardens: +2 Housing. +15% Growth in all cities.","rel":"Growth, Housing, Food","coarse":"wnd"},{"en":"Hagia Sophia","zh":"圣索菲亚大教堂","cat":"世界奇观","era":"中世纪","tip":"传教士多行动次数","s":"Hagia Sophia: +4 Faith. Religious units gain +1 Spread Religion charge.","rel":"Religion, Missionary, Apostle","coarse":"wnd"},{"en":"Forbidden City","zh":"紫禁城","cat":"世界奇观","era":"文艺复兴","tip":"+1通配政策槽","s":"Forbidden City: +5 Culture. +1 Wildcard policy slot.","rel":"Policy Card, Wildcard, Government","coarse":"wnd"},{"en":"Big Ben","zh":"大本钟","cat":"世界奇观","era":"工业时代","tip":"金库翻倍","s":"Big Ben: +6 Gold. +1 Economic Policy slot. Doubles your current Treasury.","rel":"Gold, Economic Policy, Treasury","coarse":"wnd"},{"en":"Ruhr Valley","zh":"鲁尔山谷","cat":"世界奇观","era":"工业时代","tip":"城市+20%产能","s":"Ruhr Valley: +20% Production in this city.","rel":"Production, Industrial Zone, Factory","coarse":"wnd"},{"en":"Eiffel Tower","zh":"埃菲尔铁塔","cat":"世界奇观","era":"现代","tip":"全图+2魅力","s":"Eiffel Tower: +2 Appeal to all tiles in your civilization.","rel":"Appeal, Tourism, Culture Victory","coarse":"wnd"},{"en":"Oxford University","zh":"牛津大学","cat":"世界奇观","era":"工业时代","tip":"科研加成","s":"Oxford University: +20% Science. Grants 2 random techs.","rel":"Science, Campus, Research","coarse":"wnd"},{"en":"Machu Picchu","zh":"马丘比丘","cat":"世界奇观","era":"中世纪","tip":"山脉金币加成","s":"Machu Picchu: +4 Gold. All Mountain tiles in this city provide +1 Gold.","rel":"Mountain, Gold, Mountain","coarse":"wnd"},{"en":"Great Wall","zh":"长城","cat":"世界奇观","era":"远古时代","tip":"边境防御墙","s":"Great Wall: +1 Defense. +1 Culture. +1 Gold. Must be built on frontier with other civ.","rel":"Defense, Border, China","coarse":"wnd"},{"en":"Terracotta Army","zh":"兵马俑","cat":"世界奇观","era":"古典时代","tip":"单位自动升级","s":"Terracotta Army: All Ancient and Classical era units are upgraded for free.","rel":"Military, Upgrade, Encampment","coarse":"wnd"},{"en":"Gilgamesh","zh":"吉尔伽美什","cat":"领袖","era":"远古时代","tip":"苏美尔文明领袖","s":"Gilgamesh of Sumeria: Ally of Enkidu ability - shared combat XP with allies.","rel":"Sumeria, War-Cart, Ziggurat","coarse":"civ"},{"en":"Gandhi","zh":"甘地","cat":"领袖","era":"现代","tip":"印度文明领袖，和平主义","s":"Gandhi of India: Satyagraha ability - Faith-based diplomacy bonuses.","rel":"India, Dharma, Faith","coarse":"civ"},{"en":"Trajan","zh":"图拉真","cat":"领袖","era":"古典时代","tip":"罗马文明领袖","s":"Trajan of Rome: Trajan's Column - all founded cities start with an additional building.","rel":"Rome, Legion, Bath","coarse":"civ"},{"en":"Cleopatra","zh":"克利奥帕特拉","cat":"领袖","era":"远古时代","tip":"埃及文明领袖","s":"Cleopatra of Egypt: Mediterranean's Bride - increased Trade Route yields and allied combat strength.","rel":"Egypt, Sphinx, Maryannu","coarse":"civ"},{"en":"Qin Shi Huang","zh":"秦始皇","cat":"领袖","era":"远古时代","tip":"中国文明领袖","s":"Qin Shi Huang of China: The First Emperor ability - Builders can rush Ancient/Classical Wonders.","rel":"China, Great Wall, Crouching Tiger","coarse":"civ"},{"en":"Frederick Barbarossa","zh":"腓特烈·巴巴罗萨","cat":"领袖","era":"中世纪","tip":"德国文明领袖","s":"Frederick Barbarossa of Germany: Holy Roman Emperor - bonus Military Policy slot and combat vs. city-states.","rel":"Germany, U-Boat, Hansa","coarse":"civ"},{"en":"Victoria","zh":"维多利亚","cat":"领袖","era":"工业时代","tip":"英国文明领袖","s":"Victoria of England: Pax Britannica - free melee unit in cities on foreign continents.","rel":"England, Sea Dog, Royal Navy","coarse":"civ"},{"en":"Catherine de Medici","zh":"凯瑟琳·德·美第奇","cat":"领袖","era":"文艺复兴","tip":"法国文明领袖","s":"Catherine de Medici of France: Catherine's Flying Squadron - free Spy and faster production.","rel":"France, Garde Imperiale, Chateau","coarse":"civ"},{"en":"Peter","zh":"彼得大帝","cat":"领袖","era":"文艺复兴","tip":"俄国文明领袖","s":"Peter of Russia: The Grand Embassy - Trade Routes to more advanced civs grant Science and Culture.","rel":"Russia, Cossack, Lavra","coarse":"civ"},{"en":"Montezuma","zh":"蒙特祖玛","cat":"领袖","era":"中世纪","tip":"阿兹特克文明领袖","s":"Montezuma of Aztecs: Gifts for the Tlatoani - luxury resources give +1 Amenity to extra cities.","rel":"Aztec, Eagle Warrior, Tlachtli","coarse":"civ"},{"en":"Theodore Roosevelt","zh":"西奥多·罗斯福","cat":"领袖","era":"现代","tip":"美国文明领袖","s":"Theodore Roosevelt of America: Roosevelt Corollary - combat bonus on home continent.","rel":"America, P-51 Mustang, Film Studio","coarse":"civ"},{"en":"Saladin","zh":"萨拉丁","cat":"领袖","era":"中世纪","tip":"阿拉伯文明领袖","s":"Saladin of Arabia: Righteousness of the Faith - religious buildings provide bonus yields.","rel":"Arabia, Mamluk, Madrasa","coarse":"civ"},{"en":"Sumeria","zh":"苏美尔","cat":"文明","era":"远古时代","tip":"文明，领袖吉尔伽美什","s":"Sumeria civilization: Epic Quest ability - tribal villages grant bonus experience.","rel":"Gilgamesh, War-Cart, Ziggurat","coarse":"civ"},{"en":"Rome","zh":"罗马","cat":"文明","era":"古典时代","tip":"文明，领袖图拉真","s":"Rome civilization: All Roads Lead to Rome - trade routes build roads automatically.","rel":"Trajan, Legion, Bath","coarse":"civ"},{"en":"Egypt","zh":"埃及","cat":"文明","era":"远古时代","tip":"文明，领袖克利奥帕特拉","s":"Egypt civilization: Iteru ability - faster Wonder construction on River tiles.","rel":"Cleopatra, Sphinx, Maryannu","coarse":"civ"},{"en":"China","zh":"中国","cat":"文明","era":"远古时代","tip":"文明，领袖秦始皇","s":"China civilization: Dynastic Cycle - bonus Eureka and Inspiration from Wonders.","rel":"Qin Shi Huang, Great Wall, Crouching Tiger","coarse":"civ"},{"en":"Germany","zh":"德国","cat":"文明","era":"中世纪","tip":"文明，领袖腓特烈","s":"Germany civilization: Free Imperial Cities - one extra district per city beyond normal population cap.","rel":"Frederick Barbarossa, U-Boat, Hansa","coarse":"civ"},{"en":"England","zh":"英国","cat":"文明","era":"工业时代","tip":"文明，领袖维多利亚","s":"England civilization: British Museum - extra Artifact slots in Archaeological Museums.","rel":"Victoria, Sea Dog, Royal Navy","coarse":"civ"},{"en":"France","zh":"法国","cat":"文明","era":"文艺复兴","tip":"文明，领袖凯瑟琳","s":"France civilization: Grand Tour ability - extra Tourism from Wonders built in the Medieval, Renaissance, and Industrial Eras.","rel":"Catherine de Medici, Garde Imperiale, Chateau","coarse":"civ"},{"en":"Russia","zh":"俄国","cat":"文明","era":"文艺复兴","tip":"文明，领袖彼得","s":"Russia civilization: Mother Russia - founded cities start with extra territory, +1 Faith and Production on Tundra.","rel":"Peter, Cossack, Lavra","coarse":"civ"},{"en":"Aztec","zh":"阿兹特克","cat":"文明","era":"中世纪","tip":"文明，领袖蒙特祖玛","s":"Aztec civilization: Legend of the Five Suns - Builders can contribute to district construction.","rel":"Montezuma, Eagle Warrior, Tlachtli","coarse":"civ"},{"en":"America","zh":"美国","cat":"文明","era":"现代","tip":"文明，领袖罗斯福","s":"America civilization: Founding Fathers - extra Great Person points and diplomatic bonuses.","rel":"Theodore Roosevelt, P-51 Mustang, Film Studio","coarse":"civ"},{"en":"Arabia","zh":"阿拉伯","cat":"文明","era":"中世纪","tip":"文明，领袖萨拉丁","s":"Arabia civilization: The Last Prophet - automatic free Great Prophet when other civs found religions.","rel":"Saladin, Mamluk, Madrasa","coarse":"civ"},{"en":"Greece","zh":"希腊","cat":"文明","era":"古典时代","tip":"文明，领袖伯里克利/戈尔戈","s":"Greece civilization: Plato's Republic - one extra Wildcard policy slot.","rel":"Pericles, Hoplite, Acropolis","coarse":"civ"},{"en":"Japan","zh":"日本","cat":"文明","era":"中世纪","tip":"文明，领袖北条时宗","s":"Japan civilization: Meiji Restoration - districts receive +1 adjacency bonus when placed next to each other.","rel":"Hojo Tokimune, Samurai, Electronics Factory","coarse":"civ"},{"en":"India","zh":"印度","cat":"文明","era":"古典时代","tip":"文明，领袖甘地/钱德拉笈多","s":"India civilization: Dharma - receive Follower Beliefs from all religions present in your cities.","rel":"Gandhi, Varu, Stepwell","coarse":"civ"},{"en":"Legion","zh":"军团","cat":"独特单位/建筑","era":"古典时代","tip":"罗马独特单位，取代剑士","s":"Legion (Rome): Unique Classical melee unit. Builds Forts and Roads like a Builder.","rel":"Rome, Swordsman, Unique Unit","coarse":"mil"},{"en":"War-Cart","zh":"战车","cat":"独特单位/建筑","era":"远古时代","tip":"苏美尔独特单位","s":"War-Cart (Sumeria): Unique Ancient heavy cavalry unit. Available without Horses.","rel":"Sumeria, Chariot, Unique Unit","coarse":"mil"},{"en":"Hoplite","zh":"重步兵","cat":"独特单位/建筑","era":"古典时代","tip":"希腊独特单位","s":"Hoplite (Greece): Unique Classical anti-cavalry unit with +10 Combat Strength vs. cavalry.","rel":"Greece, Spearman, Unique Unit","coarse":"mil"},{"en":"Samurai","zh":"武士","cat":"独特单位/建筑","era":"中世纪","tip":"日本独特单位","s":"Samurai (Japan): Unique Medieval melee unit. Does not suffer combat penalty when damaged.","rel":"Japan, Man-At-Arms, Unique Unit","coarse":"mil"},{"en":"Eagle Warrior","zh":"鹰战士","cat":"独特单位/建筑","era":"远古时代","tip":"阿兹特克独特单位","s":"Eagle Warrior (Aztec): Unique Ancient melee unit. Defeats may convert enemy units into Builders.","rel":"Aztec, Warrior, Unique Unit","coarse":"mil"},{"en":"Varu","zh":"战象","cat":"独特单位/建筑","era":"古典时代","tip":"印度独特单位","s":"Varu (India): Unique Classical heavy cavalry unit. Reduces Combat Strength of nearby enemy units.","rel":"India, Knight, Unique Unit","coarse":"mil"},{"en":"Cossack","zh":"哥萨克","cat":"独特单位/建筑","era":"工业时代","tip":"俄国独特单位","s":"Cossack (Russia): Unique Industrial cavalry unit. Bonus Combat Strength on home territory.","rel":"Russia, Cavalry, Unique Unit","coarse":"mil"},{"en":"Ziggurat","zh":"金字形神塔","cat":"独特单位/建筑","era":"远古时代","tip":"苏美尔独特改良","s":"Ziggurat (Sumeria): Unique tile improvement. +2 Science. +1 Culture if on River.","rel":"Sumeria, Improvement, Unique","coarse":"mil"},{"en":"Bath","zh":"浴场","cat":"独特单位/建筑","era":"古典时代","tip":"罗马独特建筑","s":"Bath (Rome): Unique Aqueduct replacement. +1 Amenity and +2 Housing on River.","rel":"Rome, Aqueduct, Unique","coarse":"mil"},{"en":"Hansa","zh":"汉萨","cat":"独特单位/建筑","era":"中世纪","tip":"德国独特区域","s":"Hansa (Germany): Unique Industrial Zone district. Lower production cost, more adjacency bonuses.","rel":"Germany, Industrial Zone, Unique","coarse":"mil"},{"en":"Acropolis","zh":"卫城","cat":"独特单位/建筑","era":"古典时代","tip":"希腊独特区域","s":"Acropolis (Greece): Unique Theater Square. Must be built on Hills. Bonus adjacency from Wonders.","rel":"Greece, Theater Square, Unique","coarse":"mil"},{"en":"City-State","zh":"城邦","cat":"城邦","era":"远古时代","tip":"较小的独立城市","s":"City-States grant bonuses based on Envoys sent. Become Suzerain for unique bonus.","rel":"Envoy, Suzerain, Diplomacy","coarse":"civ"},{"en":"Cultural City-State","zh":"文化城邦","cat":"城邦","era":"远古时代","tip":"文化类型城邦","s":"Cultural City-State: Envoys grant Culture bonuses in your capital and Amphitheaters.","rel":"Culture, Theater Square, Envoy","coarse":"civ"},{"en":"Scientific City-State","zh":"科技城邦","cat":"城邦","era":"远古时代","tip":"科技类型城邦","s":"Scientific City-State: Envoys grant Science bonuses in your Libraries and Universities.","rel":"Science, Campus, Envoy","coarse":"civ"},{"en":"Militaristic City-State","zh":"军事城邦","cat":"城邦","era":"远古时代","tip":"军事类型城邦","s":"Militaristic City-State: Envoys grant Production toward military units.","rel":"Military, Encampment, Envoy","coarse":"civ"},{"en":"Religious City-State","zh":"宗教城邦","cat":"城邦","era":"远古时代","tip":"宗教类型城邦","s":"Religious City-State: Envoys grant Faith bonuses in Shrines and Temples.","rel":"Faith, Holy Site, Envoy","coarse":"civ"},{"en":"Trade City-State","zh":"贸易城邦","cat":"城邦","era":"远古时代","tip":"贸易类型城邦","s":"Trade City-State: Envoys grant Gold bonuses in Markets and Banks.","rel":"Gold, Commercial Hub, Envoy","coarse":"civ"},{"en":"Industrial City-State","zh":"工业城邦","cat":"城邦","era":"远古时代","tip":"工业类型城邦","s":"Industrial City-State: Envoys grant Production bonuses in Workshops and Factories.","rel":"Production, Industrial Zone, Envoy","coarse":"civ"},{"en":"Turn","zh":"回合","cat":"游戏界面","era":"远古时代","tip":"游戏时间单位","s":"Turn 156 / 500. Click Next Turn when ready to proceed.","rel":"End Turn, Action, Phase","coarse":"gp"},{"en":"End Turn","zh":"结束回合","cat":"游戏界面","era":"远古时代","tip":"结束本回合操作","s":"End Turn - All units have moved.","rel":"Next Turn, Turn, Action","coarse":"gp"},{"en":"Research","zh":"研究","cat":"游戏界面","era":"远古时代","tip":"选择科技/市政","s":"Choose a new research focus. Recommended: Pottery.","rel":"Technology, Civic, Science","coarse":"gp"},{"en":"Production Queue","zh":"生产队列","cat":"游戏界面","era":"远古时代","tip":"城市建造队列","s":"Add items to the Production Queue by holding Shift and clicking.","rel":"City, Build, Production","coarse":"gp"},{"en":"Notification","zh":"通知","cat":"游戏界面","era":"远古时代","tip":"游戏事件提醒","s":"Notification: Your Scout has discovered a Natural Wonder.","rel":"Event, Alert, Reminder","coarse":"gp"},{"en":"Civilopedia","zh":"文明百科","cat":"游戏界面","era":"远古时代","tip":"游戏内百科","s":"Press F9 to open the Civilopedia for detailed information on any game element.","rel":"Help, Reference, Encyclopedia","coarse":"gp"},{"en":"Tech Tree","zh":"科技树","cat":"游戏界面","era":"远古时代","tip":"科技研究界面","s":"Open the Tech Tree (hotkey T) to view all technologies.","rel":"Technology, Research, Path","coarse":"gp"},{"en":"Civic Tree","zh":"市政树","cat":"游戏界面","era":"远古时代","tip":"市政研究界面","s":"Open the Civic Tree (hotkey C) to plan your cultural progression.","rel":"Civic, Culture, Policy","coarse":"gp"},{"en":"City Screen","zh":"城市界面","cat":"游戏界面","era":"远古时代","tip":"城市管理界面","s":"Click a city to open the City Screen and manage production, citizens, and buildings.","rel":"City, Citizen, Management","coarse":"gp"},{"en":"Fog of War","zh":"战争迷雾","cat":"游戏界面","era":"远古时代","tip":"未探索区域","s":"Explored but not currently visible tiles are covered by Fog of War.","rel":"Exploration, Visibility, Scout","coarse":"gp"},{"en":"Difficulty","zh":"难度","cat":"游戏界面","era":"远古时代","tip":"游戏难度","s":"Select difficulty: Settler, Chieftain, Warlord, Prince, King, Emperor, Immortal, or Deity.","rel":"AI, Bonus, Challenge","coarse":"gp"},{"en":"Map Size","zh":"地图大小","cat":"游戏界面","era":"远古时代","tip":"地图规模","s":"Map sizes: Duel, Tiny, Small, Standard, Large, Huge.","rel":"World, Civilization, Duration","coarse":"gp"},{"en":"Game Speed","zh":"游戏速度","cat":"游戏界面","era":"远古时代","tip":"回合数量","s":"Game Speed: Online, Quick, Standard, Epic, Marathon.","rel":"Turn, Duration, Online","coarse":"gp"},{"en":"Victory Progress","zh":"胜利进度","cat":"游戏界面","era":"远古时代","tip":"胜利条件进展","s":"Open the Victory Progress screen to track your path to each victory type.","rel":"Victory, Score, Leaderboard","coarse":"gp"},{"en":"Diplomacy Screen","zh":"外交界面","cat":"游戏界面","era":"远古时代","tip":"外交管理","s":"Visit the Diplomacy Screen to manage relationships with other leaders.","rel":"Diplomacy, Leader, Deal","coarse":"gp"},{"en":"Settler Difficulty","zh":"开拓者难度","cat":"游戏界面","era":"远古时代","tip":"最低难度","s":"Settler difficulty: AI has -60% yields. Recommended for new players.","rel":"Difficulty, Beginner, Tutorial","coarse":"gp"},{"en":"Prince Difficulty","zh":"王子难度","cat":"游戏界面","era":"远古时代","tip":"标准难度","s":"Prince difficulty: No bonuses for either AI or player. The balanced baseline.","rel":"Difficulty, Balanced, Standard","coarse":"gp"},{"en":"Deity Difficulty","zh":"神级难度","cat":"游戏界面","era":"远古时代","tip":"最高难度","s":"Deity difficulty: AI gets +3 starting Settlers, +2 Warriors, +50% all yields. Extreme challenge.","rel":"Difficulty, Hardest, Challenge","coarse":"gp"},{"en":"Farm","zh":"农场","cat":"地块改良","era":"远古时代","tip":"食物改良设施","s":"Farm: +1 Food. Triangle formation of 3 Farms gives +1 extra Food each.","rel":"Food, Builder, Agriculture","coarse":"bld"},{"en":"Mine","zh":"矿山","cat":"地块改良","era":"远古时代","tip":"产能改良设施","s":"Mine: +1 Production. Build on Hills or Strategic Resources.","rel":"Production, Hills, Mining","coarse":"bld"},{"en":"Pasture","zh":"牧场","cat":"地块改良","era":"远古时代","tip":"畜牧资源改良","s":"Pasture: +1 Production. Built on Horses, Cattle, Sheep, Water Buffalo.","rel":"Horse, Cattle, Animal Husbandry","coarse":"bld"},{"en":"Plantation","zh":"种植园","cat":"地块改良","era":"远古时代","tip":"经济作物改良","s":"Plantation: +2 Gold. Built on luxury food resources like Silk, Spices.","rel":"Luxury, Silk, Irrigation","coarse":"bld"},{"en":"Quarry","zh":"采石场","cat":"地块改良","era":"远古时代","tip":"石材资源改良","s":"Quarry: +1 Production. Built on Stone, Marble, Gypsum.","rel":"Production, Stone, Masonry","coarse":"bld"},{"en":"Fishing Boats","zh":"渔船","cat":"地块改良","era":"远古时代","tip":"海洋资源改良","s":"Fishing Boats: +1 Food, +1 Gold. Improve Fish, Crabs, Whales.","rel":"Coast, Food, Sailing","coarse":"bld"},{"en":"Lumber Mill","zh":"伐木场","cat":"地块改良","era":"古典时代","tip":"保留森林的产能改良","s":"Lumber Mill: +2 Production. Built on Forest. Keeps forest intact.","rel":"Forest, Production, Construction","coarse":"bld"},{"en":"Fort","zh":"堡垒","cat":"地块改良","era":"中世纪","tip":"军事工程师建造","s":"Fort: +4 Defense Strength. Built by Military Engineers at chokepoints.","rel":"Defense, Military Engineer, Strategy","coarse":"bld"},{"en":"Airstrip","zh":"简易机场","cat":"地块改良","era":"现代","tip":"临时空军基地","s":"Airstrip: Base for air units. Built by Military Engineers.","rel":"Air Unit, Military Engineer, Modern","coarse":"bld"},{"en":"Seaside Resort","zh":"海滨度假村","cat":"地块改良","era":"现代","tip":"旅游改良","s":"Seaside Resort: Generates Tourism equal to tile's Appeal. Build on Coast.","rel":"Tourism, Coast, Culture Victory","coarse":"bld"},{"en":"National Park","zh":"国家公园","cat":"地块改良","era":"现代","tip":"自然学家建造","s":"National Park: 4 Charming+ tiles. Built by Naturalist. Massive Tourism.","rel":"Tourism, Naturalist, Culture Victory","coarse":"bld"},{"en":"Promote","zh":"晋升","cat":"晋升","era":"远古时代","tip":"单位获得新能力","s":"Your Archer has earned a Promotion! Choose: Volley or Garrison.","rel":"Unit, Combat, Experience","coarse":"mil"},{"en":"Promotion","zh":"晋升/技能","cat":"晋升","era":"远古时代","tip":"单位获得的技能","s":"Promotion Battlecry: +7 Combat Strength when attacking melee units.","rel":"Unit, Combat, Experience","coarse":"mil"},{"en":"Project","zh":"项目","cat":"项目","era":"远古时代","tip":"城市可进行的特殊生产","s":"Projects are built like units/buildings but produce special effects.","rel":"Production, City, District","coarse":"wnd"},{"en":"Campus Research Grants","zh":"学院研究资助","cat":"项目","era":"远古时代","tip":"学院区项目","s":"Campus Research Grants project: Grants Great Scientist points. Produces Science.","rel":"Campus, Great Scientist, Science","coarse":"wnd"},{"en":"Launch Earth Satellite","zh":"发射地球卫星","cat":"项目","era":"信息时代","tip":"太空竞赛第一阶段","s":"Launch Earth Satellite: First step of the Space Race. Built in Spaceport.","rel":"Space Race, Spaceport, Science Victory","coarse":"wnd"},{"en":"Moon Landing","zh":"登月","cat":"项目","era":"信息时代","tip":"太空竞赛第二阶段","s":"Launch Moon Landing: Second step of the Space Race.","rel":"Space Race, Spaceport, Science Victory","coarse":"wnd"},{"en":"Mars Colony","zh":"火星殖民","cat":"项目","era":"信息时代","tip":"太空竞赛第三阶段","s":"Mars Habitation / Mars Reactor / Mars Hydroponics: All three required for Science Victory.","rel":"Space Race, Science Victory, Spaceport","coarse":"wnd"},{"en":"Manhattan Project","zh":"曼哈顿计划","cat":"项目","era":"原子时代","tip":"解锁原子弹","s":"Manhattan Project: Unlocks the ability to build Nuclear Devices. 1 Uranium required.","rel":"Nuclear Bomb, Uranium, Atomic","coarse":"wnd"},{"en":"Operation Ivy","zh":"常春藤行动","cat":"项目","era":"信息时代","tip":"解锁热核弹","s":"Operation Ivy: Unlocks the Thermonuclear Device. Must complete Manhattan Project first.","rel":"Thermonuclear Bomb, Uranium, Information","coarse":"wnd"}];
+const C=[{"id":"gov","n":"政府 & 市政","e":"🏛"},{"id":"tech","n":"科技","e":"🔬"},{"id":"mil","n":"军事 & 单位","e":"⚔️"},{"id":"bld","n":"建筑 & 区域","e":"🏗️"},{"id":"wnd","n":"奇观 & 项目","e":"🏯"},{"id":"env","n":"地形 & 资源","e":"🌍"},{"id":"civ","n":"文明 & 领袖","e":"👑"},{"id":"rel","n":"宗教 & 伟人","e":"⛪"},{"id":"gp","n":"游戏玩法","e":"🏆"},{"id":"etc","n":"其他","e":"📚"}];
+
+
+const BOT_ID='7630717847894802472';
+const STATE_KEY='civ6-state-v2';
+const WF_GET_WORDS='7631242305886306313'; // get_words_from_feishu
+const WF_ADD_WORD='7631226223956344874';  // add_word_to_feishu
+const COZE_API='https://api.coze.cn/v1/workflow/run';
+const DEFAULT_TOKEN='pat_YOUR_TOKEN_HERE';
+const SYNC_INTERVAL_MS=5*60*1000;
+
+/* ══════════════ STATE ══════════════ */
+function ld(){try{return JSON.parse(localStorage.getItem(STATE_KEY))}catch(e){return null}}
+function sv(d){localStorage.setItem(STATE_KEY,JSON.stringify(d))}
+let D=ld()||{known:[],learning:[],mastered:[],token:'',feishuWords:[],lastSync:0};
+if(!D.known)D.known=[];if(!D.learning)D.learning=[];if(!D.mastered)D.mastered=[];
+if(!D.feishuWords)D.feishuWords=[];if(!D.lastSync)D.lastSync=0;
+if(!D.token)D.token=DEFAULT_TOKEN;
+
+function wStatus(en){
+  if(D.mastered.find(w=>w.en===en))return 'mastered';
+  if(D.learning.find(w=>w.en===en))return 'learning';
+  if(D.known.includes(en))return 'known';
+  return null;
+}
+function markKnown(en){
+  D.learning=D.learning.filter(w=>w.en!==en);
+  D.mastered=D.mastered.filter(w=>w.en!==en);
+  if(!D.known.includes(en))D.known.push(en);
+  sv(D);
+}
+function markUnknown(en){
+  D.known=D.known.filter(e=>e!==en);
+  if(!D.learning.find(w=>w.en===en)&&!D.mastered.find(w=>w.en===en)){
+    D.learning.unshift({en,qc:0,cc:0,streak:0,ts:Date.now(),lq:0,src:'vocab'});
+  }
+  sv(D);
+}
+function recordAnswer(en,ok){
+  let lw=D.learning.find(w=>w.en===en);
+  if(!lw){D.learning.unshift({en,qc:1,cc:ok?1:0,streak:ok?1:0,ts:Date.now(),lq:Date.now(),src:'quiz'});sv(D);return null}
+  lw.qc++;if(ok)lw.cc++;lw.streak=ok?lw.streak+1:0;lw.lq=Date.now();
+  if(lw.streak>=3){
+    D.learning=D.learning.filter(w=>w.en!==en);
+    D.mastered.unshift({...lw});
+    sv(D);return 'graduated';
+  }
+  sv(D);return ok?'correct':'wrong';
+}
+function resetWord(en){
+  D.learning=D.learning.filter(w=>w.en!==en);
+  D.mastered=D.mastered.filter(w=>w.en!==en);
+  D.known=D.known.filter(e=>e!==en);
+  sv(D);
+}
+function byEn(en){return W.find(w=>w.en===en)}
+
+/* ══════════════ TTS ══════════════ */
+let VOICE=null;
+function loadVoice(){
+  const v=speechSynthesis.getVoices();
+  if(!v.length)return;
+  VOICE=v.find(x=>/en-US/i.test(x.lang)&&/^Samantha|Alex|Karen|Google US|Microsoft/.test(x.name))
+      ||v.find(x=>/en-US/i.test(x.lang))
+      ||v.find(x=>/^en/i.test(x.lang))
+      ||v[0];
+}
+if(typeof speechSynthesis!=='undefined'){
+  loadVoice();
+  speechSynthesis.onvoiceschanged=loadVoice;
+}
+function speak(text){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  if(VOICE)u.voice=VOICE;
+  u.lang='en-US';u.rate=0.92;u.pitch=1;
+  speechSynthesis.speak(u);
+}
+
+/* ══════════════ TABS ══════════════ */
+let curTab='vocab';
+const TABS=[
+  {id:'vocab',l:'词汇表',e:'📖'},
+  {id:'search',l:'查一查',e:'🔍'},
+  {id:'bank',l:'生词本',e:'📚'},
+  {id:'quiz',l:'考考我',e:'✏'}
+];
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=TABS.map(t=>{
+    const n=t.id==='bank'?(D.learning.length+(D.feishuWords?D.feishuWords.length:0)):0;
+    const badge=n>0?`<span class="badge">${n}</span>`:'';
+    return `<button class="${curTab===t.id?'on':''}" onclick="switchTab('${t.id}')"><span>${t.e}</span><span>${t.l}</span>${badge}</button>`;
+  }).join('');
+}
+function switchTab(id){
+  curTab=id;renderTabs();
+  // 切 tab 时清空展开状态,每次进 tab 所有词条都是收起的(符合直觉)
+  vocabExpanded.clear();
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  if(id==='vocab')renderVocab();
+  else if(id==='search')renderSearch();
+  else if(id==='bank'){
+    renderBank();
+    // 切到生词本时,距上次同步 >30s 且已配置 token,自动静默同步
+    if(D.token&&(Date.now()-D.lastSync>30000)){
+      syncFeishuWords(true).then(ok=>{if(ok){renderBank();renderTabs()}});
+    }
+  }
+  else if(id==='quiz'){
+    renderQuiz();
+    if(D.token&&(Date.now()-D.lastSync>30000)){
+      syncFeishuWords(true).then(ok=>{if(ok){renderQuiz();renderTabs()}});
+    }
+  }
+}
+
+/* ══════════════ TAB 1: VOCAB ══════════════ */
+let vocabCat='all';let vocabExpanded=new Set();
+function renderVocab(){
+  const total=W.length,knownN=D.known.length,learnN=D.learning.length,masterN=D.mastered.length;
+  const shown=vocabCat==='all'?W:W.filter(w=>w.coarse===vocabCat);
+  const catStats={};
+  C.forEach(c=>{catStats[c.id]={k:0,l:0,t:0}});
+  W.forEach(w=>{
+    catStats[w.coarse].t++;
+    if(D.known.includes(w.en))catStats[w.coarse].k++;
+    else if(D.learning.find(x=>x.en===w.en))catStats[w.coarse].l++;
+  });
+  const catGrid=C.map(c=>{
+    const s=catStats[c.id];
+    return `<div class="cat ${vocabCat===c.id?'on':''}" onclick="selectCat('${c.id}')">
+      <div class="e">${c.e}</div>
+      <div class="n">${c.n}</div>
+      <div class="c">${s.k}/${s.t}</div>
+    </div>`;
+  }).join('');
+  const searchHtml=`<input class="search" id="vocSearch" placeholder="🔍 搜索英文 / 中文 / 解释…" oninput="vocabSearch(this.value)">`;
+  const catTitle=vocabCat==='all'?'全部':C.find(c=>c.id===vocabCat).n;
+  const wordList=shown.map(w=>wordHtml(w,'vocab')).join('')||'<div class="empty"><div class="em">📭</div><div class="ti">此分类暂无词</div></div>';
+  document.getElementById('p-vocab').innerHTML=`
+    ${searchHtml}
+    <div id="vocabSearchResults" style="display:none"></div>
+    <div id="vocabMain">
+      <div class="cat-grid" style="margin-top:14px">
+        <div class="cat ${vocabCat==='all'?'on':''}" onclick="selectCat('all')">
+          <div class="e">📖</div><div class="n">全部</div><div class="c">${knownN}/${total}</div>
+        </div>
+        ${catGrid}
+      </div>
+      <div class="sec-h"><span class="ttl">${catTitle} · ${shown.length} 词</span><span class="stat">✓ ${vocabCat==='all'?knownN:(catStats[vocabCat]?.k??0)} 认识 · ${vocabCat==='all'?learnN:(catStats[vocabCat]?.l??0)} 学习</span></div>
+      ${wordList}
+    </div>
+  `;
+}
+function selectCat(id){
+  const prev=vocabCat;
+  vocabCat=id;vocabExpanded.clear();renderVocab();
+  if(id!=='all'||prev!=='all'){
+    const h=document.querySelector('#vocabMain .sec-h');
+    if(h){
+      const y=h.getBoundingClientRect().top+window.scrollY-60;
+      window.scrollTo({top:y,behavior:'smooth'});
+    }
+  }
+}
+function vocabSearch(q){
+  q=q.trim().toLowerCase();
+  const res=document.getElementById('vocabSearchResults');
+  const main=document.getElementById('vocabMain');
+  if(!q){res.style.display='none';main.style.display='';return}
+  main.style.display='none';res.style.display='';
+  const hits=W.filter(w=>
+    w.en.toLowerCase().includes(q)||w.zh.includes(q)||w.tip.toLowerCase().includes(q)||(w.rel&&w.rel.toLowerCase().includes(q))
+  ).slice(0,50);
+  res.innerHTML=hits.length?
+    `<div class="sec-h" style="margin-top:16px"><span class="ttl">搜索结果</span><span class="stat">${hits.length} 条</span></div>`+hits.map(w=>wordHtml(w,'vocab')).join('')
+    :`<div class="empty"><div class="em">🤷</div><div class="ti">没找到「${q}」</div><div class="sub">试试换个关键词,<br>或去 🔍 查一查用 AI 搜</div></div>`;
+}
+
+function wordHtml(w,ctx,lw){
+  const st=wStatus(w.en);
+  const open=vocabExpanded.has(w.en)?'open':'';
+  const statusCls=st==='learning'?'learning':(st==='known'||st==='mastered'?'known':'');
+  const enEsc=w.en.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+  let tag='';
+  if(st==='known')tag=`<span class="word-tag tag-known">✓ 认识</span>`;
+  else if(st==='mastered')tag=`<span class="word-tag tag-known">🎓 已掌握</span>`;
+  else if(st==='learning')tag=`<span class="word-tag tag-learn">📖 学习中</span>`;
+  const statsRow=(ctx==='bank'&&lw)?`<div class="wb-row"><div class="wb-k">记录</div><div class="wb-v">测 ${lw.qc} 次 · 对 ${lw.cc} · 连对 ${lw.streak}/3${lw.src==='quiz'?' · 来自 AI 查':''}</div></div>`:'';
+  const actions=
+    ctx==='vocab'?`<div class="wb-actions">
+        <button class="act ok ${st==='known'||st==='mastered'?'sel':''}" onclick="act('${enEsc}','know')">✓ 认识</button>
+        <button class="act no ${st==='learning'?'sel':''}" onclick="act('${enEsc}','unknow')">✗ 不认识</button>
+      </div>`:
+    ctx==='bank'?`<div class="wb-actions">
+        <button class="act" onclick="resetWord('${enEsc}');renderBank();renderTabs()">移除</button>
+      </div>`:'';
+  return `<div class="word ${statusCls} ${open}" data-en="${w.en.replace(/"/g,'&quot;')}">
+    <div class="word-head" onclick="toggleWord('${enEsc}',event)">
+      <div class="word-play" onclick="event.stopPropagation();speak('${enEsc}')">🔊</div>
+      <div class="word-text">
+        <div class="word-en">${w.en}</div>
+        <div class="word-zh">${w.zh} · ${w.cat}</div>
+      </div>
+      ${tag}
+      <div class="word-arrow">▾</div>
+    </div>
+    <div class="word-body">
+      <div class="wb-row"><div class="wb-k">解释</div><div class="wb-v">${w.tip||'—'}</div></div>
+      <div class="wb-row"><div class="wb-k">例句</div><div class="wb-v">${w.s||'—'}</div></div>
+      <div class="wb-row"><div class="wb-k">时代</div><div class="wb-v">${w.era||'—'}</div></div>
+      <div class="wb-row"><div class="wb-k">关联词</div><div class="wb-v">${w.rel||'—'}</div></div>
+      ${statsRow}
+      ${actions}
+    </div>
+  </div>`;
+}
+function toggleWord(en,e){
+  // 先计算新状态,再显式设置 —— 避免 toggle() 在多个 DOM 节点间状态错乱
+  const willOpen=!vocabExpanded.has(en);
+  if(willOpen)vocabExpanded.add(en);
+  else vocabExpanded.delete(en);
+  // 同一个词可能在多 panel 的 DOM 里同时存在(词汇表 + 生词本 + 查一查搜索结果)
+  const sel=`.word[data-en="${en.replace(/"/g,'\\"')}"]`;
+  document.querySelectorAll(sel).forEach(el=>el.classList.toggle('open',willOpen));
+}
+function act(en,action){
+  if(action==='know')markKnown(en);
+  else markUnknown(en);
+  renderVocab();renderTabs();
+}
+
+/* ══════════════ TAB 2: SEARCH ══════════════ */
+function renderSearch(){
+  const hasToken=!!D.token;
+  document.getElementById('p-search').innerHTML=`
+    <input class="search" id="sSearch" placeholder="🔍 本地搜英文 / 中文 / 解释…" oninput="doSearch(this.value)" autofocus>
+    <div id="searchHits" style="margin-top:14px"></div>
+    <div class="ai-hint">
+      <div class="ic">💬</div>
+      <h3>需要 AI 帮忙?</h3>
+      <p>点击右下角 <b style="color:var(--gold)">💬 浮窗</b>,能查词、识图、解释<br>游戏里看不懂的英文直接截图发给它</p>
+      ${!hasToken?`<div class="ai-warn" style="margin-top:12px;margin-bottom:0">⚠ 尚未配置 Coze Token<br>点右上角 ⚙ 按指引设置</div>`:''}
+    </div>
+  `;
+  doSearch('');
+}
+function doSearch(q){
+  q=q.trim().toLowerCase();
+  const box=document.getElementById('searchHits');
+  if(!q){box.innerHTML='';return}
+  const hits=W.filter(w=>
+    w.en.toLowerCase().includes(q)||w.zh.includes(q)||w.tip.toLowerCase().includes(q)||(w.rel&&w.rel.toLowerCase().includes(q))
+  ).slice(0,40);
+  box.innerHTML=hits.length?
+    `<div class="sec-h"><span class="ttl">本地词库匹配</span><span class="stat">${hits.length} 条</span></div>`+hits.map(w=>wordHtml(w,'search')).join('')
+    :`<div class="empty"><div class="em">🤷</div><div class="ti">本地词库没找到「${q}」</div><div class="sub">试试右下角 💬 浮窗问 AI</div></div>`;
+}
+
+/* ══════════════ TAB 3: BANK ══════════════ */
+// 解析飞书富文本字段: [{text:"xxx",type:"text"}] → "xxx"
+function feishuFieldText(field){
+  if(!field)return '';
+  if(typeof field==='string')return field;
+  if(Array.isArray(field)&&field[0]&&field[0].text)return field[0].text;
+  return '';
+}
+// 从飞书记录提取标准化数据
+function parseFeishuItem(item){
+  let fields={};
+  try{fields=typeof item.fields==='string'?JSON.parse(item.fields):item.fields}catch(e){return null}
+  const en=feishuFieldText(fields['英文']);
+  if(!en)return null;
+  return {
+    en,
+    zh:feishuFieldText(fields['中文']),
+    phonetic:feishuFieldText(fields['音标']),
+    pinyin:feishuFieldText(fields['拼读']),
+    example:feishuFieldText(fields['例句']),
+    record_id:item.record_id||'',
+    ts:fields['收藏时间']||0
+  };
+}
+// 调 Coze Workflow API 拉取所有收藏词
+async function syncFeishuWords(silent){
+  if(!D.token){
+    if(!silent)alert('请先在设置 ⚙ 里填 Coze PAT');
+    return false;
+  }
+  try{
+    const r=await fetch(COZE_API,{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+D.token,'Content-Type':'application/json'},
+      body:JSON.stringify({workflow_id:WF_GET_WORDS,parameters:{}})
+    });
+    const j=await r.json();
+    if(j.code!==0){
+      if(!silent)alert('同步失败: '+(j.msg||'未知错误'));
+      return false;
+    }
+    const data=typeof j.data==='string'?JSON.parse(j.data):(j.data||{});
+    const items=data.items||[];
+    const parsed=items.map(parseFeishuItem).filter(Boolean);
+    // 按收藏时间倒序(新的在前)
+    parsed.sort((a,b)=>(b.ts||0)-(a.ts||0));
+    D.feishuWords=parsed;
+    D.lastSync=Date.now();
+    sv(D);
+    return true;
+  }catch(e){
+    if(!silent)alert('同步出错: '+e.message);
+    return false;
+  }
+}
+// 飞书来的词,不依赖本地词库,用独立样式渲染
+function feishuWordHtml(fw){
+  const enEsc=fw.en.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+  const open=vocabExpanded.has(fw.en)?'open':'';
+  const phonetic=fw.phonetic?`<span style="color:var(--t3);font-size:12px;margin-left:6px">${fw.phonetic}</span>`:'';
+  const tsText=fw.ts?new Date(fw.ts).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'}):'';
+  return `<div class="word learning ${open}" data-en="${fw.en.replace(/"/g,'&quot;')}">
+    <div class="word-head" onclick="toggleWord('${enEsc}',event)">
+      <div class="word-play" onclick="event.stopPropagation();speak('${enEsc}')">🔊</div>
+      <div class="word-text">
+        <div class="word-en">${fw.en}${phonetic}</div>
+        <div class="word-zh">${fw.zh||'—'}</div>
+      </div>
+      <span class="word-tag tag-learn">📲 Bot</span>
+      <div class="word-arrow">▾</div>
+    </div>
+    <div class="word-body">
+      ${fw.pinyin?`<div class="wb-row"><div class="wb-k">拼读</div><div class="wb-v">${fw.pinyin}</div></div>`:''}
+      ${fw.example?`<div class="wb-row"><div class="wb-k">例句</div><div class="wb-v">${fw.example}</div></div>`:''}
+      ${tsText?`<div class="wb-row"><div class="wb-k">收藏于</div><div class="wb-v">${tsText}</div></div>`:''}
+    </div>
+  </div>`;
+}
+function renderBank(){
+  const learn=D.learning,mas=D.mastered;
+  const masteredSet=new Set(mas.map(m=>m.en.toLowerCase()));
+  const fs=(D.feishuWords||[]).filter(fw=>!masteredSet.has(fw.en.toLowerCase()));
+  const syncText=D.lastSync?new Date(D.lastSync).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'未同步';
+  const lastT=D.lastSync?new Date(D.lastSync).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'--:--';
+  const syncBtn=`<span style="font-size:11px;color:var(--t3)">自动同步 · ${lastT}</span>`;
+
+  // Bot 收藏(来自飞书)
+  const fsHtml=fs.length?
+    `<div class="sec-h" style="margin-top:6px"><span class="ttl">📲 Bot 收藏 · ${fs.length} 词</span><span class="stat">同步于 ${syncText}</span></div>`
+    +fs.map(feishuWordHtml).join('')
+    :'';
+
+  // 本地标记(原有 learning 逻辑)
+  const localLearnHtml=learn.length?
+    `<div class="sec-h" style="margin-top:22px"><span class="ttl">📖 本地标记 · ${learn.length} 词</span><span class="stat">连对 3 次可毕业</span></div>`
+    +learn.map(lw=>{const w=byEn(lw.en);return w?wordHtml(w,'bank',lw):''}).join('')
+    :'';
+
+  // 已掌握
+  const masHtml=mas.length?
+    `<div class="sec-h" style="margin-top:22px"><span class="ttl">🎓 已掌握 · ${mas.length} 词</span><span class="stat">连对 3 次后毕业</span></div>`
+    +mas.slice(0,50).map(lw=>{const w=byEn(lw.en);return w?wordHtml(w,'bank',lw):''}).join('')
+    :'';
+
+  // 全都空的提示
+  const empty=(!fs.length&&!learn.length&&!mas.length)?
+    `<div class="empty"><div class="em">📚</div><div class="ti">生词本还是空的</div><div class="sub">玩游戏时让 Bot 帮你查词 + 说"收藏"<br>或去「📖 词汇表」标记 ✗ 不认识</div></div>`
+    :'';
+
+  document.getElementById('p-bank').innerHTML=`
+    <div style="display:flex;justify-content:flex-end;padding:4px 2px 12px">${syncBtn}</div>
+    ${empty}
+    ${fsHtml}
+    ${localLearnHtml}
+    ${masHtml}
+  `;
+}
+// 手动触发同步
+async function manualSync(){
+  const btn=document.getElementById('syncBtn');
+  if(btn){btn.disabled=true;btn.innerHTML='⏳ 同步中...'}
+  const ok=await syncFeishuWords(false);
+  if(ok){renderBank();renderTabs()}
+  else if(btn){btn.disabled=false;btn.innerHTML='🔄 同步飞书'}
+}
+
+/* ══════════════ TAB 4: QUIZ ══════════════ */
+let quizState=null;
+// 统一构造考考我题池:本地 learning ∪ 飞书 Bot 收藏,去重,排除已毕业
+function buildQuizPool(){
+  const mastered=new Set(D.mastered.map(m=>m.en.toLowerCase()));
+  const map=new Map();
+  D.learning.forEach(lw=>{
+    const key=lw.en.toLowerCase();
+    if(mastered.has(key))return;
+    let w=byEn(lw.en);
+    if(!w){
+      const fw=(D.feishuWords||[]).find(f=>f.en===lw.en);
+      w=fw?synthWord(fw):{en:lw.en,zh:'—',tip:'',era:'',cat:'收藏',coarse:'bot',rel:'',s:''};
+    }
+    map.set(key,{w,lw});
+  });
+  (D.feishuWords||[]).forEach(fw=>{
+    const key=fw.en.toLowerCase();
+    if(mastered.has(key)||map.has(key))return;
+    const w=byEn(fw.en)||synthWord(fw);
+    const lw={en:fw.en,qc:0,cc:0,streak:0,ts:fw.ts||0,lq:0,src:'bot'};
+    map.set(key,{w,lw});
+  });
+  return [...map.values()];
+}
+function synthWord(fw){
+  return {en:fw.en,zh:fw.zh||'—',tip:fw.example||'',era:'',cat:'📲 收藏',coarse:'bot',rel:'',s:fw.example||''};
+}
+function renderQuiz(){
+  const items=buildQuizPool();
+  if(items.length<4){
+    document.getElementById('p-quiz').innerHTML=`<div class="empty"><div class="em">🎯</div><div class="ti">先攒够 4 个生词再来考</div><div class="sub">现在生词本里只有 ${items.length} 个<br>去「📖 词汇表」标记不认识的词,<br>或让 Bot 帮你收藏更多生词</div></div>`;
+    return;
+  }
+  if(!quizState){
+    const knownN=D.known.length+D.mastered.length;
+    document.getElementById('p-quiz').innerHTML=`
+      <div class="q-stat">
+        <div><div class="n">${items.length}</div><div class="l">生词本</div></div>
+        <div><div class="n">${D.mastered.length}</div><div class="l">已掌握</div></div>
+        <div><div class="n">${knownN}</div><div class="l">认识</div></div>
+      </div>
+      <div style="padding:4px 2px 8px;color:var(--t2);font-size:13px">出题数量</div>
+      <div class="q-lens">
+        <button class="on" onclick="setLen(this,5)">5 题</button>
+        <button onclick="setLen(this,10)">10 题</button>
+        <button onclick="setLen(this,${Math.min(20,items.length)})">全部 ${Math.min(20,items.length)} 题</button>
+      </div>
+      <div style="padding:4px 2px 8px;color:var(--t2);font-size:13px">题型</div>
+      <div class="q-lens">
+        <button class="on" onclick="setType(this,'mix')">混合</button>
+        <button onclick="setType(this,'en2zh')">英译中</button>
+        <button onclick="setType(this,'zh2en')">中译英</button>
+      </div>
+      <button class="q-start" onclick="startQuiz()">开始测验 →</button>
+    `;
+    return;
+  }
+  renderQuizQuestion();
+}
+let qLen=5,qType='mix';
+function setLen(btn,n){document.querySelectorAll('.q-lens')[0].querySelectorAll('button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');qLen=n}
+function setType(btn,t){document.querySelectorAll('.q-lens')[1].querySelectorAll('button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');qType=t}
+
+function startQuiz(){
+  const items=buildQuizPool().sort((a,b)=>{
+    const la=a.lw,lb=b.lw;
+    if(la.qc===0&&lb.qc!==0)return -1;if(lb.qc===0&&la.qc!==0)return 1;
+    const ea=la.qc?(la.qc-la.cc)/la.qc:0,eb=lb.qc?(lb.qc-lb.cc)/lb.qc:0;
+    if(Math.abs(ea-eb)>.1)return eb-ea;
+    return (la.lq||0)-(lb.lq||0);
+  }).slice(0,qLen);
+  quizState={
+    queue:items.map(({w})=>{
+      let type=qType;
+      if(type==='mix')type=Math.random()<.5?'en2zh':'zh2en';
+      let same=W.filter(x=>w.coarse&&w.coarse!=='bot'&&x.coarse===w.coarse&&x.en!==w.en);
+      if(same.length<3)same=W.filter(x=>x.en!==w.en);
+      const distractors=[];const used=new Set([w.en]);
+      while(distractors.length<3&&distractors.length<same.length){
+        const d=same[Math.floor(Math.random()*same.length)];
+        if(!used.has(d.en)){used.add(d.en);distractors.push(d)}
+      }
+      if(distractors.length<3)return null;
+      const options=[w,...distractors].sort(()=>Math.random()-.5);
+      return {w,type,options,correct:w.en,answered:null};
+    }).filter(Boolean),
+    idx:0,score:0,graduated:[]
+  };
+  renderQuizQuestion();
+}
+function renderQuizQuestion(){
+  if(!quizState)return renderQuiz();
+  const q=quizState.queue[quizState.idx];
+  if(!q){showResult();return}
+  const prompt=q.type==='en2zh'?q.w.en:q.w.zh;
+  const promptLbl=q.type==='en2zh'?'选中文':'选英文';
+  const optLbl=q.type==='en2zh'?'zh':'en';
+  const opts=q.options.map((o,i)=>{
+    let cls='';
+    if(q.answered!==null){
+      if(o.en===q.correct)cls='correct';
+      else if(o.en===q.answered)cls='wrong';
+    }
+    return `<button class="q-opt ${cls}" ${q.answered?'disabled':''} onclick="answerQ(${i})"><span class="ci">${'ABCD'[i]}</span>${o[optLbl]}</button>`;
+  }).join('');
+  const progress=(quizState.idx/quizState.queue.length)*100;
+  document.getElementById('p-quiz').innerHTML=`
+    <div class="quiz-runtime">
+      <div class="q-prog"><div class="q-prog-bar" style="width:${progress}%"></div></div>
+      <div class="q-num">第 ${quizState.idx+1} / ${quizState.queue.length} 题 · 已对 ${quizState.score}</div>
+      <div class="q-prompt">
+        <div class="lbl">${promptLbl}</div>
+        <div class="val">${prompt}</div>
+        ${q.type==='en2zh'?`<button class="play" onclick="speak('${q.w.en.replace(/'/g,"\\'")}')">🔊 播放发音</button>`:''}
+      </div>
+      ${opts}
+      ${q.answered?`<button class="q-next" onclick="nextQ()">${quizState.idx+1>=quizState.queue.length?'查看结果':'下一题 →'}</button>`:''}
+    </div>
+  `;
+  if(q.type==='en2zh'&&!q.answered)setTimeout(()=>speak(q.w.en),250);
+}
+function answerQ(i){
+  const q=quizState.queue[quizState.idx];
+  if(q.answered)return;
+  q.answered=q.options[i].en;
+  const ok=q.answered===q.correct;
+  if(ok){quizState.score++;speak('correct')}
+  const r=recordAnswer(q.w.en,ok);
+  if(r==='graduated')quizState.graduated.push(q.w);
+  if(ok&&q.type==='zh2en')setTimeout(()=>speak(q.w.en),200);
+  renderQuizQuestion();
+}
+function nextQ(){
+  quizState.idx++;
+  if(quizState.idx>=quizState.queue.length)showResult();
+  else renderQuizQuestion();
+}
+function showResult(){
+  const total=quizState.queue.length,s=quizState.score,rate=Math.round(s/total*100);
+  const grHtml=quizState.graduated.length?`<div class="gr">🎓 ${quizState.graduated.length} 个词毕业: ${quizState.graduated.map(w=>w.en).join(', ')}</div>`:'';
+  document.getElementById('p-quiz').innerHTML=`
+    <div class="q-result">
+      <div class="score">${s}/${total}</div>
+      <div class="s-lbl">正确率 ${rate}% · ${rate>=80?'👑 出色':rate>=60?'👍 还行':'💪 继续加油'}</div>
+      ${grHtml}
+      <button class="q-start" onclick="quizState=null;renderQuiz();renderTabs()">再来一轮</button>
+      <button class="q-start" style="margin-top:8px;background:transparent;border:1px solid var(--border);color:var(--gold)" onclick="quizState=null;switchTab('bank')">看生词本</button>
+    </div>
+  `;
+}
+
+/* ══════════════ SETTINGS ══════════════ */
+function openSettings(){
+  document.getElementById('tokenInput').value=D.token||'';
+  document.getElementById('settingsModal').classList.add('on');
+}
+function closeSettings(){document.getElementById('settingsModal').classList.remove('on')}
+function saveToken(){
+  D.token=document.getElementById('tokenInput').value.trim();
+  sv(D);closeSettings();
+  initCoze();
+  if(curTab==='search')renderSearch();
+}
+
+/* ══════════════ COZE WIDGET ══════════════ */
+let cozeClient=null;
+function initCoze(){
+  if(!window.CozeWebSDK||!D.token)return;
+  if(cozeClient){try{cozeClient.destroy&&cozeClient.destroy()}catch(e){}}
+  try{
+    cozeClient=new CozeWebSDK.WebChatClient({
+      config:{bot_id:BOT_ID},
+      auth:{type:'token',token:D.token,onRefreshToken:async()=>D.token},
+      userInfo:{id:'civ-user',url:'https://lf-coze-web-cdn.coze.cn/obj/eden-cn/lm-lgvj/ljhwZthlaukjlkulzlp/coze/coze-logo.png',nickname:'文明玩家'},
+      ui:{
+        base:{layout:/Mobile/i.test(navigator.userAgent)?'mobile':'pc',lang:'zh-CN',zIndex:500},
+        header:{isShow:true,isNeedClose:true},
+        asstBtn:{isNeed:true},
+        footer:{isShow:false},
+        chatBot:{title:'文明6英语助手',uploadable:true,width:360}
+      }
+    });
+  }catch(e){console.warn('Coze init fail',e)}
+}
+
+/* ══════════════ INIT ══════════════ */
+renderTabs();
+renderVocab();
+// Delay Coze init to let SDK script load
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    if(!D.token){
+      console.info('No Coze token set.');
+    }else{
+      initCoze();
+      syncFeishuWords(true).then(ok=>{
+        if(ok){if(curTab==='bank')renderBank();if(curTab==='quiz')renderQuiz();renderTabs()}
+      });
+    }
+  },300);
+  setInterval(()=>{
+    if(D.token){
+      syncFeishuWords(true).then(ok=>{
+        if(ok){if(curTab==='bank')renderBank();if(curTab==='quiz')renderQuiz();renderTabs()}
+      });
+    }
+  },SYNC_INTERVAL_MS);
+});
+</script>
+
+</body>
+</html>
