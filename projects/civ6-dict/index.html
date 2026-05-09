@@ -226,7 +226,7 @@ const STATE_KEY='civ6-state-v2';
 const WF_GET_WORDS='7631242305886306313'; // get_words_from_feishu
 const WF_ADD_WORD='7631226223956344874';  // add_word_to_feishu
 const COZE_API='https://api.coze.cn/v1/workflow/run';
-const DEFAULT_TOKEN='pat_YOUR_TOKEN_HERE';
+const DEFAULT_TOKEN='pat_ykvmqiCk1dh0ODBjH74OktnR6fDhzIng0KwZflVhiOEln5M365h6AyEgYzlrvMnG';
 const SYNC_INTERVAL_MS=5*60*1000;
 
 /* ══════════════ STATE ══════════════ */
@@ -235,7 +235,8 @@ function sv(d){localStorage.setItem(STATE_KEY,JSON.stringify(d))}
 let D=ld()||{known:[],learning:[],mastered:[],token:'',feishuWords:[],lastSync:0};
 if(!D.known)D.known=[];if(!D.learning)D.learning=[];if(!D.mastered)D.mastered=[];
 if(!D.feishuWords)D.feishuWords=[];if(!D.lastSync)D.lastSync=0;
-if(!D.token)D.token=DEFAULT_TOKEN;
+if(DEFAULT_TOKEN&&DEFAULT_TOKEN!=='pat_YOUR_TOKEN_HERE'){D.token=DEFAULT_TOKEN;sv(D)}
+else if(!D.token)D.token='';
 
 function wStatus(en){
   if(D.mastered.find(w=>w.en===en))return 'mastered';
